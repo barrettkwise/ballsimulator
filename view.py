@@ -4,16 +4,24 @@ import turtle
 class Window:
     """
     Window class for handling interactions between the turtle window and the simulator.
+
+    Parameters
+    ----------
+    width: `int`
+        The width of the window.
+    height: `int`
+        The height of the window.
+    drawing_accuracy: `int`
+        The number of decimal places to round the ball positions to when drawing.
+        A value of 0 means no rounding.
+
+    Raises
+    ------
+    TypeError
+        If width, height, or drawing_accuracy are not integers.
     """
 
     def __init__(self, width: int, height: int, drawing_accuracy: int) -> None:
-        """
-        Create a new window with the specified width, height, and drawing accuracy.
-        :param: width: int
-        :param: height: int
-        :param: drawing_accuracy: int
-        :return: None
-        """
         if not all(isinstance(i, int) for i in (width, height, drawing_accuracy)):
             raise TypeError("Width, height, and drawing accuracy must be integers")
 
@@ -25,10 +33,8 @@ class Window:
         self.__setup_window()
 
     def __setup_window(self) -> None:
-        """
-        Set up the window for the simulator.
-        :return: None
-        """
+        """Set up the window for the simulator."""
+
         self.screen.title("Ball Simulator")
         self.screen.screensize(self.width, self.height)
         self.screen.tracer(0)
@@ -36,10 +42,8 @@ class Window:
         self.turtle.hideturtle()
 
     def draw_border(self) -> None:
-        """
-        Draw a border around the window.
-        :return: None
-        """
+        """Draw a border around the window."""
+
         self.turtle.penup()
         self.turtle.goto(self.width, self.height)
         self.turtle.pendown()
@@ -52,10 +56,8 @@ class Window:
         self.turtle.pendown()
 
     def draw_axis(self) -> None:
-        """
-        Draw the x and y axes.
-        :return: None
-        """
+        """Draw the x and y axes."""
+
         self.turtle.penup()
         self.turtle.goto(0, self.height)
         self.turtle.pendown()
@@ -73,12 +75,24 @@ class Window:
     ) -> None:
         """
         Display infomation about the simulation.
-        :param: step: int
-        :param: iteration_time: float
-        :param: num_of_balls: int
-        :param: memory_usage: int
-        :return: None
+
+        Parameters
+        ----------
+        step
+            The current step of the simulation.
+        iteration_time
+            The time taken for the current iteration in milliseconds.
+        num_of_balls
+            The number of balls in the simulation.
+        memory_usage
+            The amount of memory used by the balls in bytes.
+
+        Raises
+        ------
+        TypeError
+            If `step` is not an integer, `iteration_time` is not a float, or `num_of_balls` is not an integer.
         """
+
         if not isinstance(step, int):
             raise TypeError("Step must be an integer")
         if not isinstance(iteration_time, float):
@@ -112,11 +126,22 @@ class Window:
     ) -> None:
         """
         Draw a ball at the specified position with the specified diameter and color.
-        :param: position: tuple of floats
-        :param: ball_diameter: int
-        :param: color: str
-        :return: None
+
+        Parameters
+        ----------
+        position
+            The position of the ball as a tuple of (x, y) coordinates.
+        ball_diameter
+            The diameter of the ball.
+        color
+            The color of the ball as a string.
+
+        Raises
+        ------
+        TypeError
+            If `position` is not a tuple of floats, `ball_diameter` is not an integer, or `color` is not a string.
         """
+
         if not all(isinstance(i, (float, int)) for i in position):
             raise TypeError("Position must be a tuple of floats")
         if not isinstance(ball_diameter, int):

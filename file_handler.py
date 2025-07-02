@@ -6,10 +6,15 @@ from ball import BallObject
 def save_to_file(balls: dict[int, list[BallObject]], filename: str) -> None:
     """
     Save the balls to a file using pickle.
-    :param: balls: dict of lists of BallObjects (quadrants)
-    :param: filename: str
-    :return: None
+
+    Parameters
+    ----------
+    balls
+        A dictionary where keys are quadrant indices (0-3) and values are lists of BallObjects.
+    filename
+        The name of the file to save the balls to.
     """
+
     if not isinstance(balls, dict):
         raise TypeError("balls must be a dictionary")
 
@@ -20,10 +25,24 @@ def save_to_file(balls: dict[int, list[BallObject]], filename: str) -> None:
 
 def load_from_file(filename: str) -> dict[int, list[BallObject]]:
     """
-    Load the balls from a file using pickle.
-    :param: filename: str
-    :return: dict of lists of BallObjects (quadrants)
+    Load balls from a file using pickle.
+
+    Parameters
+    ----------
+    filename
+        The name of the file to load the balls from.
+
+    Returns
+    -------
+    dict[int, list[BallObject]]
+        A dictionary where keys are quadrant indices (0-3) and values are lists of BallObjects.
+
+    Raises
+    ------
+    TypeError
+        If the filename is not a string.
     """
+
     if not isinstance(filename, str):
         raise TypeError("Filename must be a string")
     with open(filename, "rb") as f:

@@ -6,7 +6,21 @@ from vector import Vector2D
 
 class BallObject:
     """
-    A class to represent a ball object.
+    Create a new ball object with the specified position, velocity, diameter, quadrant, and color.
+
+    Parameters
+    ----------
+    position: `tuple[float, float]`
+        The position of the ball as a tuple of (x, y) coordinates.
+
+    velocity: `Vector2D`
+        The velocity of the ball with x and y components.
+
+    diameter: `int`
+        The diameter of the ball.
+
+    quadrant: `int`
+        The quadrant in which the ball is located.
     """
 
     colors = ["red", "lime", "blue", "yellow", "cyan", "magenta", "#826ba8", "pink"]
@@ -30,15 +44,6 @@ class BallObject:
         quadrant: int,
         color: str | None,
     ) -> None:
-        """
-        Create a new ball object with the specified position, velocity, diameter, quadrant, and color.
-        :param: position: tuple of floats
-        :param: velocity: Vector2D
-        :param: diameter: int
-        :param: quadrant: int
-        :param: color: str
-        :return: None
-        """
         if not all(isinstance(i, (float, int)) for i in position):
             raise TypeError("Position must be a tuple of floats")
         if not isinstance(velocity, Vector2D):

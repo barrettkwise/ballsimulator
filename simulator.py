@@ -12,7 +12,29 @@ from view import Window
 
 
 class Simulator:
-    """A class to simulate the movement of balls in a window."""
+    """
+    A class to simulate the movement of balls in a window.
+
+    Parameters
+    ----------
+    window_size: `tuple[int, int]`
+        The size of the window as a tuple of (width, height).
+    num_of_balls: `int`
+        The number of balls to generate in the simulation. Default is a random integer between 2 and 100.
+    load_from_file: `bool`
+        If `True`, loads the balls from a file instead of generating them. Default is `False`.
+    save_to_file: `bool`
+        If `True`, saves the balls to a file after generating them. Default is `False`.
+    time_step: `float`
+        The time step for the simulation, which determines how often the balls are moved. Default is `0.01`.
+    drawing_accuracy: `int`
+        The number of decimal places to round the ball positions to when drawing them. Default is `0`.
+    length_of_simulation: `float` or `None`
+        The total length of the simulation in seconds. If `None`, the simulation runs indefinitely.
+        Default is `None`.
+    debug: `bool`
+        If `True`, enables debug output to the console. Default is `False`.
+    """
 
     @staticmethod
     def __closest_ball(
@@ -20,11 +42,22 @@ class Simulator:
     ) -> BallObject | None:
         """
         Finds the closest ball to a given position.
-        :param pos: tuple[float, float]
-        :param gen_balls: list[BallObject]
-        :param search_dist: int
-        :return: BallObject or None
+
+        Parameters
+        ----------
+        pos
+            The position to search for the closest ball.
+        gen_balls
+            A list of currently generated balls.
+        search_dist
+            The distance within which to search for the closest ball.
+
+        Returns
+        -------
+        `BallObject` or `None`
+            The closest ball to the given position, or `None` if no ball is found within the search distance.
         """
+
         if not isinstance(pos, tuple):
             raise TypeError("pos parameter must be a tuple.")
         if not isinstance(gen_balls, list):
@@ -92,12 +125,24 @@ class Simulator:
     ) -> bool:
         """
         Detects if two balls have collided.
-        :param ball1_position: tuple[float, float]
-        :param ball1_radius: int
-        :param ball2: tuple[float, float]
-        :param ball2_radius: int
-        :return: bool
+
+        Parameters
+        ----------
+        ball1_position
+            The position of the first ball as a tuple of (x, y) coordinates.
+        ball1_radius
+            The radius of the first ball.
+        ball2
+            The position of the second ball as a tuple of (x, y) coordinates.
+        ball2_radius
+            The radius of the second ball.
+
+        Returns
+        -------
+        bool
+            `True` if the two balls have collided, `False` otherwise.
         """
+
         if not isinstance(ball1_position, tuple):
             raise TypeError("ball1_position parameter must be a tuple.")
         if not isinstance(ball1_radius, (int, float)):
@@ -124,10 +169,25 @@ class Simulator:
     def __ball_to_ball_physics(ball1: BallObject, ball2: BallObject) -> Vector2D:
         """
         Determines the new velocity of a ball after a collision with another ball.
-        :param ball1: BallObject
-        :param ball2: BallObject
-        :return: Vector2D
+
+        Parameters
+        ----------
+        ball1
+            The first ball involved in the collision.
+        ball2
+            The second ball involved in the collision.
+
+        Returns
+        -------
+        Vector2D
+            The new velocity of the first ball after the collision.
+
+        Raises
+        ------
+        TypeError
+            If either `ball1` or `ball2` is not an instance of `BallObject`.
         """
+
         if not isinstance(ball1, BallObject):
             raise TypeError("ball1 parameter must be a BallObject.")
         if not isinstance(ball2, BallObject):
@@ -156,10 +216,21 @@ class Simulator:
         """
         Find which quadrant the ball is in. If ball parameter is supplied, will update
         ball.quadrant attribute. If ball parameter is None, will return the quadrant as an int.
-        :param position: tuple[float, float]
-        :param ball: BallObject
-        :return: int or BallObject
+
+        Parameters
+        ----------
+        position
+            The position of the ball as a tuple of (x, y) coordinates.
+        ball
+            The ball object to update the quadrant of. If `None`, will return the quadrant as
+            an integer.
+
+        Returns
+        -------
+        `int` or `BallObject`
+            The quadrant of the ball as an integer (0-3) or the updated `BallObject` with the quadrant attribute set.
         """
+
         if not isinstance(position, tuple) and position is not None:
             raise TypeError("position parameter must be a tuple or None.")
         if not isinstance(ball, BallObject) and ball is not None:
@@ -217,16 +288,6 @@ class Simulator:
         length_of_simulation: float | None = None,
         debug: bool = False,
     ) -> None:
-        """
-        Initializes a Simulator object.
-        drawing_accuracy is the number of decimal places to round to when drawing the balls.
-        :param window_size: tuple[int, int]
-        :param num_of_balls: int
-        :param time_step: float
-        :param drawing_accuracy: int
-        :param length_of_simulation: float or None
-        :param debug: bool
-        """
         if not isinstance(window_size, tuple):
             raise TypeError("window_size parameter must be a tuple.")
         if not isinstance(num_of_balls, int):
@@ -260,10 +321,8 @@ class Simulator:
         self.debug = debug
 
     def start(self) -> None:
-        """
-        Starts the simulation.
-        :return: None
-        """
+        """Starts the simulation."""
+
         step_count = 0
         elapsed_time = 0.0
         self.window.draw_border()
@@ -310,10 +369,8 @@ class Simulator:
                 save(self.balls, save_file)
 
     def __move_balls(self) -> None:
-        """
-        Determines the new position of each ball.
-        :return: None
-        """
+        """Determines the new position of each ball."""
+
         # tuple of lists representing the quadrants of the window
         # each list contains the balls in that quadrant
         new_balls = {0: [], 1: [], 2: [], 3: [], 4: []}
@@ -445,10 +502,7 @@ class Simulator:
         self.balls = new_balls
 
     def __generate_balls(self) -> None:
-        """
-        Generates the balls upon starting the simulation.
-        :return: None
-        """
+        """Generates the balls upon starting the simulation."""
 
         def generate_position(d: int) -> tuple[float, float]:
             return random.uniform(
@@ -531,9 +585,22 @@ class Simulator:
     def __wall_collision(self, b: BallObject) -> Vector2D:
         """
         Determines the new velocity of a ball after a collision with a wall.
-        :param b:
-        :return: Vector2D
+
+        Parameters
+        ----------
+        b
+            The ball object to check for wall collisions.
+        Returns
+        -------
+        Vector2D
+            The new velocity of the ball after the collision with the wall.
+
+        Raises
+        ------
+        TypeError
+            If `b` is not an instance of `BallObject`.
         """
+
         if not isinstance(b, BallObject):
             raise TypeError("b parameter must be a BallObject.")
 
@@ -551,9 +618,7 @@ class Simulator:
         return Vector2D(new_speed_x, new_speed_y)
 
     def __draw_all_balls(self) -> None:
-        """
-        Draws all balls in the window.
-        :return: None
-        """
+        """Draws all balls in the window."""
+
         for b in [ball for quadrant in self.balls for ball in self.balls[quadrant]]:
             self.window.draw_ball(b.position, b.diameter, b.color)
