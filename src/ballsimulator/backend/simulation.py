@@ -137,23 +137,31 @@ class Simulation:
         for ball in self.balls:
             resolve_wall_collision(ball, self._half_w, self._half_h)
 
-        # Broad phase: choose the configured strategy. Both yield candidate
-        # pairs that may be overlapping; the narrow phase (balls_overlap +
-        # resolve_ball_collision) is identical for both.
         if self._broad_phase == "spatial_hash":
             self._spatial_hash.clear()
             for ball in self.balls:
                 self._spatial_hash.insert(ball)
+
             candidates = self._spatial_hash.candidate_pairs()
+
         else:
             index = build_quadrant_index(self.balls)
             candidates = candidate_pairs(index)
 
         collisions = 0
+        candidate_count = 0
         for a, b in candidates:
+            candidate_count += 1
             if balls_overlap(a, b):
                 resolve_ball_collision(a, b)
                 collisions += 1
+
+        logger.debug(
+            "Step %d: %d candidate pairs, %d collisions",
+            self.stats.step,
+            candidate_count,
+            collisions,
+        )
 
         if self.balls:
             xs = np.array([b.position.x for b in self.balls])
@@ -199,10 +207,11 @@ class Simulation:
 
         if strategy not in _VALID_BROAD_PHASE:
             raise ValueError(f"broad_phase must be one of {_VALID_BROAD_PHASE!r}, got {strategy!r}")
+
         previous = getattr(self, "_broad_phase", None)
         self._broad_phase: BroadPhase = strategy
-        # Keep config in sync so the choice round-trips through serialization.
         self.config.broad_phase = strategy
+
         if previous is not None and previous != strategy:
             logger.info("Broad-phase switched: %s -> %s", previous, strategy)
 

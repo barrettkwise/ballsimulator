@@ -155,3 +155,71 @@ def test_no_handler_without_setup_logging() -> None:
     pkg = logging.getLogger("ballsimulator")
     owned = [h for h in pkg.handlers if getattr(h, "_ballsimulator_owned", False)]
     assert owned == []
+
+
+def test_step_logs_collision_summary_at_debug() -> None:
+    """step() emits a DEBUG summary of candidate pairs and collisions."""
+    stream = io.StringIO()
+    setup_logging("DEBUG", stream=stream)
+    sim = Simulation(SimConfig(num_balls=20, window_width=400, window_height=400, seed=3))
+    sim.generate_balls()
+    sim.step()
+    out = stream.getvalue()
+    assert "Step 0:" in out
+    assert "candidate pairs" in out
+    assert "collisions" in out
+
+
+def test_step_does_not_log_collision_summary_at_info() -> None:
+    """The per-step collision summary is DEBUG-only; INFO must not see it."""
+    stream = io.StringIO()
+    setup_logging("INFO", stream=stream)
+    sim = Simulation(SimConfig(num_balls=20, window_width=400, window_height=400, seed=3))
+    sim.generate_balls()
+    sim.step()
+    out = stream.getvalue()
+    assert "candidate pairs" not in out
+
+
+def test_ball_collision_emits_debug_record() -> None:
+    """A resolved ball-ball collision emits a DEBUG line from the physics module."""
+    stream = io.StringIO()
+    setup_logging("DEBUG", stream=stream)
+    # Two overlapping balls moving toward each other -> one collision.
+    a = Ball(Vector2D(0, 0), Vector2D(1, 0), 10, "red")
+    b = Ball(Vector2D(15, 0), Vector2D(-1, 0), 10, "blue")
+    from ballsimulator.backend.physics import resolve_ball_collision
+
+    resolve_ball_collision(a, b)
+    out = stream.getvalue()
+    assert "Ball collision" in out
+    assert "impulse=" in out
+
+
+def test_wall_collision_emits_debug_record() -> None:
+    """A wall reflection emits a DEBUG line naming the axis."""
+    stream = io.StringIO()
+    setup_logging("DEBUG", stream=stream)
+    # Ball at x=90 with diameter 20 (radius 10): px+r=100 >= half_width=100 -> X reflection.
+    ball = Ball(Vector2D(90, 0), Vector2D(1, 0), 20, "red")
+    from ballsimulator.backend.physics import resolve_wall_collision
+
+    reflected = resolve_wall_collision(ball, 100, 100)
+    assert reflected
+    out = stream.getvalue()
+    assert "Wall collision" in out
+    assert "reflected on X" in out
+
+
+def test_no_collision_no_debug_record() -> None:
+    """resolve_ball_collision on separating balls must not log a collision."""
+    stream = io.StringIO()
+    setup_logging("DEBUG", stream=stream)
+    # Two overlapping balls moving APART -> speed_along_normal > 0, no resolve.
+    a = Ball(Vector2D(0, 0), Vector2D(-1, 0), 10, "red")
+    b = Ball(Vector2D(15, 0), Vector2D(1, 0), 10, "blue")
+    from ballsimulator.backend.physics import resolve_ball_collision
+
+    resolve_ball_collision(a, b)
+    out = stream.getvalue()
+    assert "Ball collision" not in out

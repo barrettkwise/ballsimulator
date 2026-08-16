@@ -5,7 +5,6 @@ from typing import Literal
 
 __all__ = ["SimConfig", "BroadPhase"]
 
-# Broad-phase collision strategy selectable at construction or at runtime.
 BroadPhase = Literal["spatial_hash", "quadrants"]
 
 

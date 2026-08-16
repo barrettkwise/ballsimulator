@@ -1,9 +1,13 @@
 from __future__ import annotations
 
+import logging
+
 import numpy as np
 
 from ballsimulator.backend.ball import Ball
 from ballsimulator.backend.vector import Vector2D
+
+logger = logging.getLogger(__name__)
 
 __all__ = ["balls_overlap", "distance_between", "resolve_wall_collision", "resolve_ball_collision"]
 
@@ -40,10 +44,24 @@ def resolve_wall_collision(ball: Ball, half_width: float, half_height: float) ->
     if px + r >= half_width or px - r <= -half_width:
         ball.reflect_x()
         reflected = True
+        logger.debug(
+            "Wall collision: ball=%s reflected on X (px=%.3f, r=%.3f, half_w=%.3f)",
+            id(ball),
+            px,
+            r,
+            half_width,
+        )
 
     if py + r >= half_height or py - r <= -half_height:
         ball.reflect_y()
         reflected = True
+        logger.debug(
+            "Wall collision: ball=%s reflected on Y (py=%.3f, r=%.3f, half_h=%.3f)",
+            id(ball),
+            py,
+            r,
+            half_height,
+        )
 
     return reflected
 
@@ -69,3 +87,14 @@ def resolve_ball_collision(a: Ball, b: Ball) -> None:
 
     a.velocity = a.velocity - delta * (impulse * b.mass)
     b.velocity = b.velocity + delta * (impulse * a.mass)
+
+    logger.debug(
+        "Ball collision: a=%s@(%.3f,%.3f) b=%s@(%.3f,%.3f) impulse=%.6f",
+        id(a),
+        a.position.x,
+        a.position.y,
+        id(b),
+        b.position.x,
+        b.position.y,
+        impulse,
+    )
