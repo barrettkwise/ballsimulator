@@ -1,21 +1,6 @@
 # ballsimulator
 
-A 2D ball physics simulator with elastic collisions, rendered with **pygame**.
-
-Balls bounce off the walls and off each other using a proper 2D elastic-collision
-model (the original version only used the x coordinate, producing wrong off-axis
-bounces — see [Bugs fixed](#bugs-fixed-from-the-original)).
-
-## Features
-
-- 🎯 **Correct 2D elastic collisions** along the contact normal (momentum conserved).
-- 🧱 **Wall collisions** with velocity reflection.
-- 🗂️ **Quadrant spatial index** so far-apart balls skip collision checks.
-- 💾 **Save / load** ball state to disk (with a backward-compatible legacy reader).
-- ⏯️ **Pause** (`P`), **quit** (`ESC` / `Q` / window-close) — no more `os.kill`.
-- 🎲 **Deterministic runs** via `--seed`.
-- 🖥️ **Headless mode** (`--headless`) for benchmarks / CI without a window.
-- 🧪 **Test suite** (61 tests) covering vectors, balls, physics, quadrants, storage.
+A 2D ball physics simulator with elastic collisions, rendered with pygame.
 
 ## Installation
 
@@ -90,48 +75,8 @@ tests/                 # pytest suite
 pyproject.toml         # packaging, deps, pytest config
 ```
 
-The split enforces a one-way dependency: `frontend` imports from `backend`,
-but `backend` never imports from `frontend`. This keeps the physics core
-usable headless (e.g. for benchmarks or server-side runs) without pulling
-in pygame.
-
 ## Running the tests
 
 ```bash
 pytest
 ```
-
-## Bugs fixed from the original
-
-The rewrite corrects several issues in the original high-school-era codebase:
-
-1. **Wrong ball-on-ball physics.** `Simulator.__ball_to_ball_physics` computed
-   the post-collision velocity using only the x coordinate
-   (`ball1.position[0]`, `ball2.position[0]`), so any collision that wasn't
-   perfectly horizontal produced visibly incorrect bounces. The new
-   `physics.resolve_ball_collision` uses the full 2D contact normal and
-   conserves momentum. See `tests/test_physics.py::test_off_axis_collision_changes_both_components`.
-
-2. **Dropped balls on load.** `file_handler.load_from_file` only loaded 4 of
-   the 5 quadrant buckets, silently discarding every ball near an axis
-   (quadrant 4). The new `storage.load_balls` reads all frames and flattens
-   them; a regression test (`test_load_legacy_v1_format_includes_all_quadrants`)
-   guards against this.
-
-3. **Force-killed the process to stop.** `simulator.start` ended the run with
-   `os.kill(self.pid, 9)`. The new `App.run` exits its loop cleanly on
-   window-close / `ESC` / `Q` / `--length`, and saves state on exit if asked.
-
-4. **Recreated every ball every frame.** The old `__move_balls` built fresh
-   `BallObject` instances each step (recomputing mass, etc.), which was slow
-   and threw away object identity. Balls are now mutable dataclasses updated
-   in place via `Ball.step` / `reflect_x` / `reflect_y`.
-
-5. **No type safety on ball construction.** The original `BallObject`
-   accepted `color` as a free-form string and looked it up in a materials
-   dict at access time. `Ball` now validates the color against
-   `MATERIAL_DENSITIES` in `__post_init__`.
-
-## License
-
-MIT
