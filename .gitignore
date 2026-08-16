@@ -1,5 +1,24 @@
+# Existing project-specific ignores
 ani3.gif
 ani.gif
 numpy_version.ipynb
-__pycache__
 .python-version
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+
+# Test / lint caches
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# OS
+.DS_Store
