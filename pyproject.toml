@@ -20,7 +20,7 @@ dependencies = [
 dev = ["pytest>=7.0", "pytest-cov>=4.0"]
 
 [project.scripts]
-ballsimulator = "ballsimulator.cli:main"
+ballsimulator = "ballsimulator.frontend.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

@@ -1,0 +1,71 @@
+from __future__ import annotations
+
+import numpy as np
+
+from ballsimulator.backend.ball import Ball
+from ballsimulator.backend.vector import Vector2D
+
+__all__ = ["balls_overlap", "distance_between", "resolve_wall_collision", "resolve_ball_collision"]
+
+
+def balls_overlap(a: Ball, b: Ball) -> bool:
+    """Return True if the two balls are overlapping (strictly)."""
+
+    dx = a.position.x - b.position.x
+    dy = a.position.y - b.position.y
+    return np.hypot(dx, dy) < a.radius + b.radius
+
+
+def distance_between(a_pos: Vector2D, b_pos: Vector2D) -> float:
+    """Euclidean distance between two points."""
+
+    return a_pos.distance_to(b_pos)
+
+
+def resolve_wall_collision(ball: Ball, half_width: float, half_height: float) -> bool:
+    """
+    Reflect the ball's velocity if it has crossed a wall.
+
+    The window is treated as centered at the origin with extents
+    ``[-half_width, half_width]`` x ``[-half_height, half_height]``.
+
+    Returns True if any reflection occurred (so callers can count it).
+    Mutates ``ball`` in place.
+    """
+
+    reflected = False
+    px, py = ball.position.x, ball.position.y
+    r = ball.radius
+
+    if px + r >= half_width or px - r <= -half_width:
+        ball.reflect_x()
+        reflected = True
+
+    if py + r >= half_height or py - r <= -half_height:
+        ball.reflect_y()
+        reflected = True
+
+    return reflected
+
+
+def resolve_ball_collision(a: Ball, b: Ball) -> None:
+    """Update the velocities of two balls that have collided."""
+
+    delta = a.position - b.position
+    delta_arr = np.array([delta.x, delta.y])
+    dist_sq = float(delta_arr @ delta_arr)
+    if dist_sq == 0.0:
+        return
+
+    rel = a.velocity - b.velocity
+    rel_arr = np.array([rel.x, rel.y])
+    speed_along_normal = rel_arr @ delta_arr
+
+    if speed_along_normal > 0:
+        return
+
+    total_mass = a.mass + b.mass
+    impulse = (2 * speed_along_normal) / (total_mass * dist_sq)
+
+    a.velocity = a.velocity - delta * (impulse * b.mass)
+    b.velocity = b.velocity + delta * (impulse * a.mass)

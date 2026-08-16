@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import pytest
 
-from ballsimulator.config import SimConfig
-from ballsimulator.simulation import Simulation
+from ballsimulator.backend.config import SimConfig
+from ballsimulator.backend.simulation import Simulation
 
 
 def make_sim(num_balls=10, seed=42, **kw) -> Simulation:

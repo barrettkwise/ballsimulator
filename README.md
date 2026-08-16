@@ -69,20 +69,31 @@ ballsimulator --headless -n 1000 --length 5
 
 ```
 src/ballsimulator/
-├── __init__.py        # public API exports
-├── vector.py          # Vector2D dataclass
-├── ball.py            # Ball dataclass (position, velocity, mass)
-├── physics.py         # collision detection + resolution
-├── quadrants.py       # spatial bucketing for fast pair queries
-├── simulation.py      # owns balls, advances physics each step
-├── rendering.py       # pygame renderer (window, axes, balls, stats)
-├── storage.py         # save/load balls to disk
-├── config.py          # SimConfig dataclass (all tuning knobs)
-├── app.py             # App: wires simulation + renderer, runs the loop
-└── cli.py             # argparse entry point (the `ballsimulator` script)
+├── __init__.py        # public API re-exports (flat `from ballsimulator import ...`)
+├── backend/           # physics, data, simulation — no pygame dependency
+│   ├── __init__.py    # backend public API
+│   ├── vector.py      # Vector2D dataclass
+│   ├── ball.py        # Ball dataclass (position, velocity, mass)
+│   ├── physics.py     # collision detection + resolution
+│   ├── quadrants.py   # legacy spatial bucketing (kept for serialization compat)
+│   ├── spatial_hash.py  # uniform-grid broad-phase (replaces quadrants at runtime)
+│   ├── simulation.py  # owns balls, advances physics each step
+│   ├── storage.py     # save/load balls to disk
+│   ├── config.py      # SimConfig dataclass (all tuning knobs)
+│   └── constants.py   # material densities, colors, format version
+├── frontend/          # pygame rendering + app loop + CLI — depends on backend
+│   ├── __init__.py    # frontend public API
+│   ├── rendering.py   # pygame renderer (window, axes, balls, stats)
+│   ├── app.py         # App: wires simulation + renderer, runs the loop
+│   └── cli.py         # argparse entry point (the `ballsimulator` script)
 tests/                 # pytest suite
 pyproject.toml         # packaging, deps, pytest config
 ```
+
+The split enforces a one-way dependency: `frontend` imports from `backend`,
+but `backend` never imports from `frontend`. This keeps the physics core
+usable headless (e.g. for benchmarks or server-side runs) without pulling
+in pygame.
 
 ## Running the tests
 

@@ -6,9 +6,11 @@ from dataclasses import dataclass
 import pygame
 import pygame.gfxdraw as gfxdraw
 
-from ballsimulator.ball import Ball
-from ballsimulator.constants import AXIS, BG, BORDER, TEXT, TEXT_DIM
-from ballsimulator.simulation import SimStats, Simulation
+from ballsimulator.backend.ball import Ball
+from ballsimulator.backend.constants import AXIS, BG, BORDER, TEXT, TEXT_DIM
+from ballsimulator.backend.simulation import SimStats, Simulation
+
+__all__ = ["RenderConfig", "Renderer", "clamp_fps"]
 
 
 def _hex_to_rgb(hex_str: str) -> tuple[int, int, int]:
@@ -23,6 +25,15 @@ def _hex_to_rgb(hex_str: str) -> tuple[int, int, int]:
 
     except (ValueError, TypeError):
         return (200, 200, 200)
+
+
+def clamp_fps(value: float, lo: float = 1.0, hi: float = 1000.0) -> float:
+    """Clamp a measured FPS to a sane range for display."""
+
+    if not math.isfinite(value) or value <= 0:
+        return 0.0
+
+    return min(max(value, lo), hi)
 
 
 @dataclass(slots=True)
@@ -115,9 +126,12 @@ class Renderer:
         self._draw_border()
         if self.rc.show_axes:
             self._draw_axes()
+
         self._draw_balls()
+
         if self.rc.show_stats:
             self._draw_stats(stats, paused, fps)
+
         pygame.display.flip()
 
     def _to_screen(self, x: float, y: float) -> tuple[int, int]:
@@ -162,12 +176,11 @@ class Renderer:
         center = self._to_screen(ball.position.x, ball.position.y)
         radius = max(1, int(ball.radius * self.rc.pixel_scale))
         if self.rc.anti_alias:
-            # Filled circle + AA outline for smooth edges. gfxdraw requires ints
-            # and a 4-tuple color.
             cx, cy = center
             rgba = (*color, 255)
             gfxdraw.filled_circle(self._screen, cx, cy, radius, rgba)
             gfxdraw.aacircle(self._screen, cx, cy, radius, rgba)
+
         else:
             pygame.draw.circle(self._screen, color, center, radius)
 
@@ -188,12 +201,3 @@ class Renderer:
         for i, line in enumerate(lines):
             surface = self._font.render(line, True, TEXT if i == 0 else TEXT_DIM)
             self._screen.blit(surface, (x, y + i * (self.rc.font_size + 2)))
-
-
-def clamp_fps(value: float, lo: float = 1.0, hi: float = 1000.0) -> float:
-    """Clamp a measured FPS to a sane range for display."""
-
-    if not math.isfinite(value) or value <= 0:
-        return 0.0
-
-    return min(max(value, lo), hi)

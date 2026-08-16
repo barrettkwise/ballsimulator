@@ -7,7 +7,7 @@ import math
 import numpy as np
 import pytest
 
-from ballsimulator.vector import Vector2D
+from ballsimulator.backend.vector import Vector2D
 
 
 def test_construction_stores_components():

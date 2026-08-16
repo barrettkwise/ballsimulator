@@ -1,23 +1,17 @@
-"""High-level runner: wires the simulation to the renderer and runs the loop.
-
-This is the glue between :mod:`ballsimulator.simulation` and
-:mod:`ballsimulator.rendering`. It owns the frame loop, timing, pause state,
-and optional auto-save on exit.
-"""
-
 from __future__ import annotations
 
 import time
 from pathlib import Path
 
-from ballsimulator.config import SimConfig
-from ballsimulator.rendering import Renderer, clamp_fps
-from ballsimulator.simulation import Simulation
-from ballsimulator.storage import load_balls, save_balls
+from ballsimulator.backend.config import SimConfig
+from ballsimulator.backend.simulation import Simulation
+from ballsimulator.backend.storage import load_balls, save_balls
+from ballsimulator.frontend.rendering import Renderer, clamp_fps
 
 
 class App:
-    """Run a simulation with a pygame window until the user quits.
+    """
+    Run a simulation with a pygame window until the user quits.
 
     Parameters
     ----------
@@ -51,7 +45,6 @@ class App:
         self._running = False
 
     def run(self) -> None:
-        """Run the main loop until quit. Blocks."""
         if not self.sim.balls and not self._try_load_or_generate():
             return
 
@@ -76,13 +69,11 @@ class App:
                     quit_requested, pause_toggled = self.renderer.process_events()
                     if pause_toggled:
                         self.paused = not self.paused
+
                     if quit_requested:
                         break
 
-                if not self.paused:
-                    stats = self.sim.step()
-                else:
-                    stats = self.sim.stats
+                stats = self.sim.step() if not self.paused else self.sim.stats
 
                 if self.renderer is not None:
                     fps = clamp_fps(1.0 / real_dt if real_dt > 0 else 0.0)
@@ -98,13 +89,16 @@ class App:
         finally:
             if self.save_path is not None:
                 save_balls(self.sim.balls, self.save_path)
+
             if self.renderer is not None:
                 self.renderer.close()
 
     def _try_load_or_generate(self) -> bool:
         """Generate balls if we have none. Returns False if generation failed."""
+
         self.sim.generate_balls()
         if not self.sim.balls:
             print("Failed to generate any balls (window too small?).")
             return False
+
         return True

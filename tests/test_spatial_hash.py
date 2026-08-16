@@ -4,9 +4,9 @@ from __future__ import annotations
 
 import pytest
 
-from ballsimulator.ball import Ball
-from ballsimulator.spatial_hash import SpatialHash
-from ballsimulator.vector import Vector2D
+from ballsimulator.backend.ball import Ball
+from ballsimulator.backend.spatial_hash import SpatialHash
+from ballsimulator.backend.vector import Vector2D
 
 
 def make_ball(x, y, diameter=10, color="red") -> Ball:
@@ -168,8 +168,8 @@ def test_origin_straddling_balls_paired():
 def test_sim_uses_spatial_hash_for_collisions():
     """The simulation should detect collisions via the spatial hash."""
 
-    from ballsimulator.config import SimConfig
-    from ballsimulator.simulation import Simulation
+    from ballsimulator.backend.config import SimConfig
+    from ballsimulator.backend.simulation import Simulation
 
     config = SimConfig(
         num_balls=2,

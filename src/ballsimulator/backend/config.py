@@ -1,17 +1,14 @@
-"""Configuration for a simulation run.
-
-Kept as a plain dataclass so it can be constructed from CLI args, a config
-file, or programmatically. All simulation tuning knobs live here.
-"""
-
 from __future__ import annotations
 
 from dataclasses import dataclass
 
+__all__ = ["SimConfig"]
+
 
 @dataclass(slots=True)
 class SimConfig:
-    """Tunable parameters for a single simulation run.
+    """
+    Tunable parameters for a single simulation run.
 
     Attributes
     ----------
@@ -42,4 +39,4 @@ class SimConfig:
     length: float | None = None
     seed: int | None = None
     diameter_range: tuple[int, int] = (10, 15)
-    speed_range: tuple[float, float] = (-20.0, 20.0)
+    speed_range: tuple[float, float] = (-100, 100)

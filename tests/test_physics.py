@@ -6,14 +6,14 @@ import math
 
 import pytest
 
-from ballsimulator.ball import Ball
-from ballsimulator.physics import (
+from ballsimulator.backend.ball import Ball
+from ballsimulator.backend.physics import (
     balls_overlap,
     distance_between,
     resolve_ball_collision,
     resolve_wall_collision,
 )
-from ballsimulator.vector import Vector2D
+from ballsimulator.backend.vector import Vector2D
 
 
 def make_ball(pos, vel, diameter=10, color="red") -> Ball:

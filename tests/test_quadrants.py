@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-from ballsimulator.ball import Ball
-from ballsimulator.quadrants import build_quadrant_index, candidate_pairs, quadrant_for
-from ballsimulator.vector import Vector2D
+from ballsimulator.backend.ball import Ball
+from ballsimulator.backend.quadrants import build_quadrant_index, candidate_pairs, quadrant_for
+from ballsimulator.backend.vector import Vector2D
 
 
 def make_ball(x, y) -> Ball:

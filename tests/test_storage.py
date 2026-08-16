@@ -7,9 +7,9 @@ from pathlib import Path
 
 import pytest
 
-from ballsimulator.ball import Ball
-from ballsimulator.storage import load_balls, save_balls
-from ballsimulator.vector import Vector2D
+from ballsimulator.backend.ball import Ball
+from ballsimulator.backend.storage import load_balls, save_balls
+from ballsimulator.backend.vector import Vector2D
 
 
 def make_balls(n=3) -> list[Ball]:

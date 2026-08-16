@@ -6,12 +6,18 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from ballsimulator.ball import Ball
-from ballsimulator.config import SimConfig
-from ballsimulator.constants import AVAILABLE_COLORS
-from ballsimulator.physics import balls_overlap, resolve_ball_collision, resolve_wall_collision
-from ballsimulator.spatial_hash import SpatialHash
-from ballsimulator.vector import Vector2D
+from ballsimulator.backend.ball import Ball
+from ballsimulator.backend.config import SimConfig
+from ballsimulator.backend.constants import AVAILABLE_COLORS
+from ballsimulator.backend.physics import (
+    balls_overlap,
+    resolve_ball_collision,
+    resolve_wall_collision,
+)
+from ballsimulator.backend.spatial_hash import SpatialHash
+from ballsimulator.backend.vector import Vector2D
+
+__all__ = ["SimStats", "Simulation"]
 
 
 @dataclass(slots=True)
@@ -110,7 +116,6 @@ class Simulation:
         for ball in self.balls:
             resolve_wall_collision(ball, self._half_w, self._half_h)
 
-        # Broad phase: spatial hash. Rebuilt each step from current positions.
         self._spatial_hash.clear()
         for ball in self.balls:
             self._spatial_hash.insert(ball)

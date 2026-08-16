@@ -1,25 +1,9 @@
-"""Spatial bookkeeping: assign balls to window quadrants.
-
-Quadrants let the simulator skip balls that obviously can't be colliding,
-which keeps the per-frame cost manageable for large ball counts.
-
-Quadrant index convention (origin at window center)::
-
-        y+
-        |
-     1  |  0
-   -----+----- x+
-     2  |  3
-        |
-
-Quadrant 4 is a sentinel for balls sitting close to an axis — those are
-checked against all quadrants because they may straddle a boundary.
-"""
-
 from __future__ import annotations
 
-from ballsimulator.ball import Ball
-from ballsimulator.constants import AXIS_TOLERANCE, NUM_QUADRANTS
+from ballsimulator.backend.ball import Ball
+from ballsimulator.backend.constants import AXIS_TOLERANCE, NUM_QUADRANTS
+
+__all__ = ["quadrant_for", "build_quadrant_index", "candidate_pairs"]
 
 
 def quadrant_for(position_x: float, position_y: float) -> int:
@@ -33,7 +17,8 @@ def quadrant_for(position_x: float, position_y: float) -> int:
 
 
 def build_quadrant_index(balls: list[Ball]) -> dict[int, list[Ball]]:
-    """Group balls into a ``{quadrant: [balls]}`` dict.
+    """
+    Group balls into a ``{quadrant: [balls]}`` dict.
 
     Each ball is placed in exactly one list, keyed by its current quadrant.
     Mutates each ball's ``quadrant`` attribute to match.
@@ -44,11 +29,13 @@ def build_quadrant_index(balls: list[Ball]) -> dict[int, list[Ball]]:
         q = quadrant_for(ball.position.x, ball.position.y)
         ball.quadrant = q
         index[q].append(ball)
+
     return index
 
 
 def candidate_pairs(index: dict[int, list[Ball]]) -> list[tuple[Ball, Ball]]:
-    """Yield unordered ball pairs worth checking for collisions.
+    """
+    Yield unordered ball pairs worth checking for collisions.
 
     A ball is checked against:
     - every other ball in its own quadrant, and
@@ -65,18 +52,16 @@ def candidate_pairs(index: dict[int, list[Ball]]) -> list[tuple[Ball, Ball]]:
     for q in range(4):
         bucket = index[q]
         n = len(bucket)
-        # within-quadrant pairs
         for i in range(n):
             for j in range(i + 1, n):
                 _add_pair(pairs, seen, bucket[i], bucket[j])
-        # cross with on-axis
+
         for ball in bucket:
             for other in on_axis:
                 if ball is other:
                     continue
                 _add_pair(pairs, seen, ball, other)
 
-    # on-axis vs on-axis
     n = len(on_axis)
     for i in range(n):
         for j in range(i + 1, n):
@@ -89,5 +74,6 @@ def _add_pair(out: list[tuple[Ball, Ball]], seen: set[tuple[int, int]], a: Ball,
     key = (id(a), id(b)) if id(a) < id(b) else (id(b), id(a))
     if key in seen:
         return
+
     seen.add(key)
     out.append((a, b))

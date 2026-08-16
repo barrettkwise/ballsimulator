@@ -5,14 +5,9 @@ from typing import ClassVar
 
 import numpy as np
 
-# numpy scalar types that count as "real numbers" for validation. Using the
-# abstract base classes (see https://numpy.org/doc/stable/reference/arrays.scalars.html)
-# covers every integer and floating-point precision -- including longdouble /
-# float128, the C-named aliases (byte, short, half, ...), and any future types --
-# without enumerating each concrete type. ``np.bool_`` is intentionally excluded
-# because it is neither an :class:`np.integer` nor an :class:`np.floating`; Python
-# ``bool`` is rejected explicitly in :meth:`Vector2D._coerce` since it subclasses ``int``.
-_NUMPY_REAL_TYPES: tuple[type, ...] = (np.integer, np.floating)
+from ballsimulator.backend.constants import NUMPY_REAL_TYPES
+
+__all__ = ["Vector2D"]
 
 
 @dataclass(slots=True)
@@ -54,7 +49,7 @@ class Vector2D:
         if isinstance(value, bool):
             raise TypeError(f"{name} must be a number, got {type(value).__name__}")
 
-        if isinstance(value, (int, float, *_NUMPY_REAL_TYPES)):
+        if isinstance(value, (int, float, *NUMPY_REAL_TYPES)):
             return cls.dtype.type(value)
 
         raise TypeError(f"{name} must be a number, got {type(value).__name__}")
@@ -74,7 +69,6 @@ class Vector2D:
 
         return a @ b
 
-    # `a @ b` is an alias for `a.dot(b)`.
     __matmul__ = dot
 
     def __add__(self, other: Vector2D) -> Vector2D:
@@ -127,5 +121,5 @@ class Vector2D:
         if isinstance(scalar, bool):
             raise TypeError(f"expected a number, got {type(scalar).__name__}")
 
-        if not isinstance(scalar, (int, float, *_NUMPY_REAL_TYPES)):
+        if not isinstance(scalar, (int, float, *NUMPY_REAL_TYPES)):
             raise TypeError(f"expected a number, got {type(scalar).__name__}")

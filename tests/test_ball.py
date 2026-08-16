@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import pytest
 
-from ballsimulator.ball import MATERIAL_DENSITIES, Ball
-from ballsimulator.vector import Vector2D
+from ballsimulator.backend.ball import MATERIAL_DENSITIES, Ball
+from ballsimulator.backend.vector import Vector2D
 
 
 def make_ball(pos=(0, 0), vel=(0, 0), diameter=10, color="red", quadrant=4) -> Ball:

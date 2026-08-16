@@ -4,8 +4,10 @@ import pickle
 from pathlib import Path
 from typing import Any
 
-from ballsimulator.ball import Ball
-from ballsimulator.constants import FORMAT_VERSION
+from ballsimulator.backend.ball import Ball
+from ballsimulator.backend.constants import FORMAT_VERSION
+
+__all__ = ["load_balls", "save_balls"]
 
 
 def save_balls(balls: list[Ball], path: str | Path) -> None:

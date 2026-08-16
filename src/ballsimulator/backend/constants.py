@@ -1,20 +1,8 @@
-"""Project-wide constants for the ball simulator.
-
-Centralizing constants here keeps tuning knobs and lookup tables in one
-place, separate from logic. Other modules import names from here rather
-than redefining them.
-
-Categories
-----------
-- ``MATERIAL_DENSITIES`` / ``AVAILABLE_COLORS``: color -> density table used
-  to derive ball mass from surface area.
-- ``AXIS_TOLERANCE`` / ``NUM_QUADRANTS``: spatial-bookkeeping tuning knobs
-  for the quadrant collision broad-phase.
-- ``BG``, ``BORDER``, ``AXIS``, ``TEXT``, ``TEXT_DIM``: renderer colors.
-- ``FORMAT_VERSION``: on-disk pickle version for saved ball states.
-"""
-
 from __future__ import annotations
+
+import numpy as np
+
+NUMPY_REAL_TYPES: tuple[type, ...] = (np.integer, np.floating)
 
 # Color -> density (mass = density * surface area).
 # Density is in arbitrary simulation units, not SI.

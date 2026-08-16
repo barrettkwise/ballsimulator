@@ -1,20 +1,10 @@
-"""Command-line entry point for the ball simulator.
-
-Usage::
-
-    ballsimulator                    # 50 balls, 1000x1000, 60fps
-    ballsimulator -n 200 --seed 42   # deterministic run with 200 balls
-    ballsimulator --load balls.pkl   # replay a saved state
-    ballsimulator --headless -n 1000 # benchmark, no window
-"""
-
 from __future__ import annotations
 
 import argparse
 import sys
 
-from ballsimulator.app import App
-from ballsimulator.config import SimConfig
+from ballsimulator.backend.config import SimConfig
+from ballsimulator.frontend.app import App
 
 
 def build_parser() -> argparse.ArgumentParser:
