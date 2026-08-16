@@ -144,3 +144,50 @@ def test_arithmetic_preserves_configured_precision():
         assert v.y.dtype == np.dtype(np.float32)
     finally:
         Vector2D.set_dtype(np.float64)
+
+
+# --- scalar type acceptance (numpy scalar hierarchy) --------------------
+
+
+@pytest.mark.parametrize(
+    "scalar",
+    [
+        np.int8(3),
+        np.int16(3),
+        np.int32(3),
+        np.int64(3),
+        np.uint8(3),
+        np.uint16(3),
+        np.uint32(3),
+        np.uint64(3),
+        np.float16(3.0),
+        np.float32(3.0),
+        np.float64(3.0),
+    ],
+)
+def test_accepts_numpy_real_scalars(scalar):
+    # Every concrete integer/floating numpy scalar should be coercible.
+    v = Vector2D(scalar, scalar)
+    assert v.x == pytest.approx(float(scalar))
+    assert v.y == pytest.approx(float(scalar))
+
+
+def test_accepts_numpy_longdouble():
+    # longdouble (float128 on x86_64) was missed by the old concrete-type list
+    # but is caught via the np.floating abstract base class.
+    v = Vector2D(np.longdouble(3), np.longdouble(4))
+    assert v.x == pytest.approx(3)
+    assert v.y == pytest.approx(4)
+
+
+def test_rejects_numpy_bool():
+    # np.bool_ is not a subclass of np.integer or np.floating (unlike Python
+    # bool, which subclasses int) -- so it must be rejected as non-numeric.
+    with pytest.raises(TypeError):
+        Vector2D(np.bool_(True), np.bool_(False))  # type: ignore[arg-type]
+
+
+def test_rejects_numpy_complex():
+    # Complex scalars are not real numbers and must be rejected.
+    with pytest.raises(TypeError):
+        Vector2D(np.complex64(1 + 2j), 0)  # type: ignore[arg-type]

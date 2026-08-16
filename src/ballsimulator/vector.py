@@ -5,22 +5,14 @@ from typing import ClassVar
 
 import numpy as np
 
-# numpy scalar types that count as "real numbers" for validation. This covers
-# both the default float64 and any precision a caller configures via
-# :meth:`Vector2D.set_dtype`, plus the common integer numpy scalars.
-_NUMPY_REAL_TYPES: tuple[type, ...] = (
-    np.int8,
-    np.int16,
-    np.int32,
-    np.int64,
-    np.uint8,
-    np.uint16,
-    np.uint32,
-    np.uint64,
-    np.float16,
-    np.float32,
-    np.float64,
-)
+# numpy scalar types that count as "real numbers" for validation. Using the
+# abstract base classes (see https://numpy.org/doc/stable/reference/arrays.scalars.html)
+# covers every integer and floating-point precision -- including longdouble /
+# float128, the C-named aliases (byte, short, half, ...), and any future types --
+# without enumerating each concrete type. ``np.bool_`` is intentionally excluded
+# because it is neither an :class:`np.integer` nor an :class:`np.floating`; Python
+# ``bool`` is rejected explicitly in :meth:`Vector2D._coerce` since it subclasses ``int``.
+_NUMPY_REAL_TYPES: tuple[type, ...] = (np.integer, np.floating)
 
 
 @dataclass(slots=True)
@@ -34,23 +26,8 @@ class Vector2D:
         The x component of the vector.
     y
         The y component of the vector.
-
-    Note
-    -----
-    This class is immutable. All operations return new instances.
-
-    The numeric precision of ``x`` and ``y`` is configurable via the
-    class-level :attr:`dtype`. Any real number (Python ``int``/``float`` or a
-    numpy scalar) passed at construction is coerced to that dtype; ``bool`` is
-    always rejected (it is not a genuine numeric component). Change the
-    precision for all subsequently constructed vectors with
-    :meth:`set_dtype`, e.g. ``Vector2D.set_dtype(np.float32)``.
     """
 
-    # Configurable precision for x/y. Defaults to float64; callers may switch
-    # to float32 (smaller, faster, less precise) or any numpy float dtype.
-    # This is a class variable, NOT a field, so it does not appear in the
-    # constructor signature.
     dtype: ClassVar[np.dtype] = np.dtype(np.float64)
 
     x: np.float64
@@ -58,21 +35,14 @@ class Vector2D:
 
     @classmethod
     def set_dtype(cls, dtype: type | np.dtype | str) -> None:
-        """Configure the numeric precision used for ``x`` and ``y``.
-
-        Affects all vectors constructed afterwards. Existing instances keep
-        their already-stored precision. Accepts anything :func:`numpy.dtype`
-        understands, e.g. ``np.float32``, ``"float32"``, or ``np.float64``.
-
-        Only floating-point dtypes are allowed; integer precision would
-        silently truncate velocities and positions during simulation.
-        """
+        """Set the underlying numpy dtype for new vectors."""
 
         new_dtype = np.dtype(dtype)
         if new_dtype.kind != "f":
             raise ValueError(
                 f"dtype must be a floating-point type, got {new_dtype!r} (kind {new_dtype.kind!r})"
             )
+
         cls.dtype = new_dtype
 
     def __post_init__(self) -> None:
@@ -81,14 +51,12 @@ class Vector2D:
 
     @classmethod
     def _coerce(cls, value: object, name: str) -> np.floating:
-        """Coerce ``value`` to the configured dtype, rejecting bool/non-numbers."""
-
-        # bool is a subclass of int but is not a genuine numeric component.
         if isinstance(value, bool):
             raise TypeError(f"{name} must be a number, got {type(value).__name__}")
-        # Accept Python int/float and any real numpy scalar.
+
         if isinstance(value, (int, float, *_NUMPY_REAL_TYPES)):
             return cls.dtype.type(value)
+
         raise TypeError(f"{name} must be a number, got {type(value).__name__}")
 
     def __str__(self) -> str:
@@ -98,7 +66,7 @@ class Vector2D:
         return f"Vector2D({self.x!r}, {self.y!r})"
 
     def dot(self, other: Vector2D) -> np.floating:
-        """Dot product of this vector with another."""
+        """Compute the dot product of this vector with another."""
 
         self._require_vector(other)
         a = np.array([self.x, self.y])
@@ -130,15 +98,16 @@ class Vector2D:
         self._require_scalar(scalar)
         if scalar == 0:
             raise ZeroDivisionError("cannot divide vector by zero")
+
         return Vector2D(self.x / scalar, self.y / scalar)
 
     def __abs__(self) -> np.floating:
-        """Magnitude of the vector."""
+        """Compute the Euclidean length of the vector."""
 
         return np.hypot(self.x, self.y)
 
     def distance_to(self, other: Vector2D) -> np.floating:
-        """Euclidean distance between this vector and another."""
+        """Compute the Euclidean distance to another vector."""
 
         self._require_vector(other)
         return np.hypot(self.x - other.x, self.y - other.y)
@@ -157,5 +126,6 @@ class Vector2D:
     def _require_scalar(scalar: object) -> None:
         if isinstance(scalar, bool):
             raise TypeError(f"expected a number, got {type(scalar).__name__}")
+
         if not isinstance(scalar, (int, float, *_NUMPY_REAL_TYPES)):
             raise TypeError(f"expected a number, got {type(scalar).__name__}")
