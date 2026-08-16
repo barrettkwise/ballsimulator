@@ -1,10 +1,13 @@
 from __future__ import annotations
 
 import argparse
-import sys
+import logging
 
 from ballsimulator.backend.config import SimConfig
+from ballsimulator.backend.logging import setup_logging
 from ballsimulator.frontend.app import App
+
+logger = logging.getLogger(__name__)
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -77,11 +80,19 @@ def build_parser() -> argparse.ArgumentParser:
         default=SimConfig().broad_phase,
         help="broad-phase collision strategy (default: %(default)s)",
     )
+    p.add_argument(
+        "--log-level",
+        choices=["debug", "info", "warning", "error", "critical"],
+        default="info",
+        help="logging verbosity for the ballsimulator logger (default: %(default)s)",
+    )
     return p
 
 
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
+    setup_logging(args.log_level)
+    logger.debug("CLI args: %s", vars(args))
     config = SimConfig(
         window_width=args.width,
         window_height=args.height,
@@ -97,23 +108,23 @@ def main(argv: list[str] | None = None) -> int:
         try:
             from ballsimulator.frontend.qt import run_qt
         except ImportError as exc:
-            print(
-                f"The --qt GUI needs the 'qt' extra (PySide6, qtpy, pyqtgraph): {exc}.\n"
+            logger.error(
+                "The --qt GUI needs the 'qt' extra (PySide6, qtpy, pyqtgraph): %s. "
                 "Install it with: pip install ballsimulator[qt]",
-                file=sys.stderr,
+                exc,
             )
             return 1
         try:
             return run_qt(config, load_path=args.load)
         except KeyboardInterrupt:
-            print("\nInterrupted.", file=sys.stderr)
+            logger.warning("Interrupted")
             return 130
 
     app = App(config, load_path=args.load, save_path=args.save, headless=args.headless)
     try:
         app.run()
     except KeyboardInterrupt:
-        print("\nInterrupted.", file=sys.stderr)
+        logger.warning("Interrupted")
         return 130
     return 0
 

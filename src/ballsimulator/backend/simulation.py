@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import logging
 import random
 import sys
 from dataclasses import dataclass
@@ -17,6 +18,8 @@ from ballsimulator.backend.physics import (
 from ballsimulator.backend.quadrants import build_quadrant_index, candidate_pairs
 from ballsimulator.backend.spatial_hash import SpatialHash
 from ballsimulator.backend.vector import Vector2D
+
+logger = logging.getLogger(__name__)
 
 # Valid broad-phase strategy names (kept here so callers don't need to import
 # the Literal just to validate a string).
@@ -59,6 +62,14 @@ class Simulation:
         self._cell_size = float(max(config.diameter_range))
         self._spatial_hash = SpatialHash(self._cell_size)
         self.set_broad_phase(config.broad_phase)
+        logger.info(
+            "Simulation initialized: %d balls, %dx%d, broad_phase=%s, seed=%s",
+            len(self.balls),
+            config.window_width,
+            config.window_height,
+            self._broad_phase,
+            config.seed,
+        )
 
     def generate_balls(self) -> None:
         """Generate ``config.num_balls`` balls with non-overlapping positions."""
@@ -89,6 +100,15 @@ class Simulation:
 
             if not placed:
                 break
+
+        if len(self.balls) < self.config.num_balls:
+            logger.warning(
+                "Generated only %d of %d requested balls (window too crowded?)",
+                len(self.balls),
+                self.config.num_balls,
+            )
+        else:
+            logger.info("Generated %d balls", len(self.balls))
 
     def _overlaps_any(self, pos: Vector2D, radius: float) -> bool:
         """True if a ball of ``radius`` at ``pos`` overlaps any existing ball."""
@@ -179,9 +199,12 @@ class Simulation:
 
         if strategy not in _VALID_BROAD_PHASE:
             raise ValueError(f"broad_phase must be one of {_VALID_BROAD_PHASE!r}, got {strategy!r}")
+        previous = getattr(self, "_broad_phase", None)
         self._broad_phase: BroadPhase = strategy
         # Keep config in sync so the choice round-trips through serialization.
         self.config.broad_phase = strategy
+        if previous is not None and previous != strategy:
+            logger.info("Broad-phase switched: %s -> %s", previous, strategy)
 
     @property
     def half_width(self) -> float:

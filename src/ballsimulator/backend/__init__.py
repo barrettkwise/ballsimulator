@@ -15,6 +15,7 @@ from ballsimulator.backend.constants import (
     TEXT,
     TEXT_DIM,
 )
+from ballsimulator.backend.logging import get_logger, setup_logging
 from ballsimulator.backend.physics import (
     balls_overlap,
     distance_between,
@@ -30,6 +31,8 @@ from ballsimulator.backend.vector import Vector2D
 __all__ = [
     "Ball",
     "SimConfig",
+    "get_logger",
+    "setup_logging",
     "AVAILABLE_COLORS",
     "AXIS",
     "AXIS_TOLERANCE",

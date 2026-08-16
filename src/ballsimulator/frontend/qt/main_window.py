@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import logging
+
 from qtpy.QtCore import Qt
 from qtpy.QtWidgets import (
     QApplication,
@@ -20,6 +22,8 @@ from ballsimulator.backend.storage import load_balls
 from ballsimulator.frontend.qt.plots import DiagnosticsPanel
 from ballsimulator.frontend.qt.pygame_widget import PygameWidget
 from ballsimulator.frontend.rendering import Renderer
+
+logger = logging.getLogger(__name__)
 
 
 class MainWindow(QMainWindow):
@@ -95,6 +99,7 @@ class MainWindow(QMainWindow):
         self.sim.time = 0.0
         self.sim.stats = type(self.sim.stats)()
         self.diagnostics.reset()
+        logger.info("Scene reset: %d balls", len(self.sim.balls))
 
     def _on_broad_phase_changed(self, strategy: str) -> None:
         self.sim.set_broad_phase(strategy)
@@ -112,8 +117,11 @@ def run_qt(config: SimConfig, *, load_path: str | None = None) -> int:
     without those installed raises ImportError at the qtpy import.
     """
 
+    logger.info("Starting Qt frontend")
     app = QApplication.instance() or QApplication([])
     window = MainWindow(config, load_path=load_path)
     window.show()
     window.start()
-    return int(app.exec())
+    code = int(app.exec())
+    logger.info("Qt frontend exited with code %d", code)
+    return code

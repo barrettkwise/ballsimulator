@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import logging
 import pickle
 from pathlib import Path
 from typing import Any
@@ -9,6 +10,8 @@ from ballsimulator.backend.constants import FORMAT_VERSION
 
 __all__ = ["load_balls", "save_balls"]
 
+logger = logging.getLogger(__name__)
+
 
 def save_balls(balls: list[Ball], path: str | Path) -> None:
     """Pickle ``balls`` to ``path`` with the current format version."""
@@ -17,6 +20,7 @@ def save_balls(balls: list[Ball], path: str | Path) -> None:
     payload: dict[str, Any] = {"version": FORMAT_VERSION, "balls": balls}
     with p.open("wb") as f:
         pickle.dump(payload, f)
+    logger.info("Saved %d balls to %s", len(balls), p)
 
 
 def load_balls(path: str | Path) -> list[Ball]:
@@ -34,10 +38,12 @@ def load_balls(path: str | Path) -> list[Ball]:
             balls = first["balls"]
             if not isinstance(balls, list):
                 raise ValueError("malformed ball file: 'balls' is not a list")
+            logger.info("Loaded %d balls from %s (v%d)", len(balls), p, FORMAT_VERSION)
             return balls
 
         # Legacy v1: ``first`` is the first quadrant's list; keep reading
         # frames until EOF. Must stay inside the open file context.
+        logger.info("Loading legacy v1 format from %s", p)
         quadrants: list[list[Ball]] = [first]
         while True:
             try:
@@ -46,4 +52,6 @@ def load_balls(path: str | Path) -> list[Ball]:
                 break
 
     # Flatten all quadrants (this fixes the dropped-quadrant-4 bug).
-    return [ball for q in quadrants for ball in q]
+    balls = [ball for q in quadrants for ball in q]
+    logger.info("Loaded %d balls from %s (legacy v1, %d frames)", len(balls), p, len(quadrants))
+    return balls

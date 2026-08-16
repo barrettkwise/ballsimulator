@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import logging
 import time
 from pathlib import Path
 
@@ -7,6 +8,8 @@ from ballsimulator.backend.config import SimConfig
 from ballsimulator.backend.simulation import Simulation
 from ballsimulator.backend.storage import load_balls, save_balls
 from ballsimulator.frontend.rendering import Renderer, clamp_fps
+
+logger = logging.getLogger(__name__)
 
 
 class App:
@@ -52,6 +55,12 @@ class App:
             self.renderer.init()
 
         self._running = True
+        logger.info(
+            "Running simulation: headless=%s, target_fps=%s, length=%s",
+            self.headless,
+            self.config.target_fps,
+            self.config.length,
+        )
         target_fps = self.config.target_fps
         frame_duration = 1.0 / target_fps if target_fps else 0.0
         clock = time.perf_counter
@@ -92,13 +101,18 @@ class App:
 
             if self.renderer is not None:
                 self.renderer.close()
+            logger.info(
+                "Simulation stopped after %.2fs wall time, %d steps",
+                wall_elapsed,
+                self.sim.stats.step,
+            )
 
     def _try_load_or_generate(self) -> bool:
         """Generate balls if we have none. Returns False if generation failed."""
 
         self.sim.generate_balls()
         if not self.sim.balls:
-            print("Failed to generate any balls (window too small?).")
+            logger.error("Failed to generate any balls (window too small?).")
             return False
 
         return True

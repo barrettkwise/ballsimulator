@@ -13,6 +13,7 @@ widget with a QPainter + QImage. This version:
 
 from __future__ import annotations
 
+import logging
 import time
 
 import pygame
@@ -21,6 +22,8 @@ from qtpy.QtGui import QImage, QPainter
 from qtpy.QtWidgets import QWidget
 
 from ballsimulator.frontend.rendering import Renderer, clamp_fps
+
+logger = logging.getLogger(__name__)
 
 
 class PygameWidget(QWidget):
@@ -73,6 +76,9 @@ class PygameWidget(QWidget):
         self._last_tick = self._clock()
         interval = int(1000 / self._target_fps) if self._target_fps else 0
         self._timer.start(max(0, interval))
+        logger.debug(
+            "PygameWidget started: target_fps=%d -> interval=%dms", self._target_fps, interval
+        )
 
     def stop(self) -> None:
         """Stop the tick timer and tear down pygame."""
@@ -80,6 +86,7 @@ class PygameWidget(QWidget):
         self._timer.stop()
         self._running = False
         self._renderer.close()
+        logger.debug("PygameWidget stopped")
 
     def keyPressEvent(self, event) -> None:  # noqa: N802 (Qt naming)
         """Toggle pause on P / Escape; quit on Q."""
@@ -91,7 +98,9 @@ class PygameWidget(QWidget):
         key = event.key()
         if key in (Qt.Key_P, Qt.Key_Space):
             self._paused = not self._paused
+            logger.debug("Pause toggled: %s", self._paused)
         elif key in (Qt.Key_Q, Qt.Key_Escape):
+            logger.debug("Quit requested via keypress")
             self.window().close()
         else:
             super().keyPressEvent(event)

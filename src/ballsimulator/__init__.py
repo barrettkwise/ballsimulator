@@ -20,9 +20,11 @@ from ballsimulator.backend import (
     build_quadrant_index,
     candidate_pairs,
     distance_between,
+    get_logger,
     quadrant_for,
     resolve_ball_collision,
     resolve_wall_collision,
+    setup_logging,
 )
 from ballsimulator.frontend import App, RenderConfig, Renderer, clamp_fps
 
@@ -38,7 +40,9 @@ __all__ = [
     "build_quadrant_index",
     "candidate_pairs",
     "distance_between",
+    "get_logger",
     "quadrant_for",
+    "setup_logging",
     "resolve_ball_collision",
     "resolve_wall_collision",
     # frontend
