@@ -1,10 +1,9 @@
-"""Ball entity for the simulator."""
-
 from __future__ import annotations
 
 import random
 from dataclasses import dataclass, field
-from math import pi
+
+import numpy as np
 
 from ballsimulator.constants import AVAILABLE_COLORS, MATERIAL_DENSITIES
 from ballsimulator.vector import Vector2D
@@ -31,20 +30,22 @@ class Ball:
 
     position: Vector2D
     velocity: Vector2D
-    diameter: float
+    diameter: np.floating
     color: str
     quadrant: int = 4
 
-    radius: float = field(init=False)
-    surface_area: float = field(init=False)
-    mass: float = field(init=False)
+    radius: np.floating = field(init=False)
+    surface_area: np.floating = field(init=False)
+    mass: np.floating = field(init=False)
 
     def __post_init__(self) -> None:
         if not isinstance(self.position, Vector2D):
             raise TypeError("position must be a Vector2D")
         if not isinstance(self.velocity, Vector2D):
             raise TypeError("velocity must be a Vector2D")
-        if isinstance(self.diameter, bool) or not isinstance(self.diameter, (int, float)):
+        if isinstance(self.diameter, bool) or not isinstance(
+            self.diameter, (int, float, np.integer, np.floating)
+        ):
             raise TypeError("diameter must be a number")
         if self.diameter <= 0:
             raise ValueError("diameter must be positive")
@@ -57,8 +58,9 @@ class Ball:
         if not isinstance(self.quadrant, int) or isinstance(self.quadrant, bool):
             raise TypeError("quadrant must be an int")
 
+        self.diameter = np.float64(self.diameter)
         self.radius = self.diameter / 2
-        self.surface_area = pi * self.radius * self.radius
+        self.surface_area = np.pi * np.square(self.radius)
         self.mass = MATERIAL_DENSITIES[self.color] * self.surface_area
 
     # --- mutation ---------------------------------------------------------
@@ -93,7 +95,11 @@ class Ball:
 
     @classmethod
     def with_random_color(
-        cls, position: Vector2D, velocity: Vector2D, diameter: float, quadrant: int = 4
+        cls,
+        position: Vector2D,
+        velocity: Vector2D,
+        diameter: float | np.floating,
+        quadrant: int = 4,
     ) -> Ball:
         """Create a ball with a randomly chosen color."""
 
