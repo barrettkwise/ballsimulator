@@ -20,9 +20,6 @@ from ballsimulator.backend.spatial_hash import SpatialHash
 from ballsimulator.backend.vector import Vector2D
 
 logger = logging.getLogger(__name__)
-
-# Valid broad-phase strategy names (kept here so callers don't need to import
-# the Literal just to validate a string).
 _VALID_BROAD_PHASE: tuple[BroadPhase, ...] = ("spatial_hash", "quadrants")
 
 __all__ = ["SimStats", "Simulation"]
@@ -30,7 +27,7 @@ __all__ = ["SimStats", "Simulation"]
 
 @dataclass(slots=True)
 class SimStats:
-    """Per-step statistics surfaced to the renderer / debugger."""
+    """Per-step statistics for use by the renderer / debugger."""
 
     step: int = 0
     elapsed: float = 0.0  # wall-clock seconds of the last step
@@ -75,7 +72,7 @@ class Simulation:
         """Generate ``config.num_balls`` balls with non-overlapping positions."""
 
         self.balls = []
-        attempts_per_ball = 1000  # avoid infinite loops on a crowded window
+        attempts_per_ball = 1000
 
         min_d, max_d = self.config.diameter_range
         min_s, max_s = self.config.speed_range
@@ -107,11 +104,12 @@ class Simulation:
                 len(self.balls),
                 self.config.num_balls,
             )
+
         else:
             logger.info("Generated %d balls", len(self.balls))
 
     def _overlaps_any(self, pos: Vector2D, radius: float) -> bool:
-        """True if a ball of ``radius`` at ``pos`` overlaps any existing ball."""
+        """``True`` if a ball of ``radius`` at ``pos`` overlaps any existing ball."""
 
         if not self.balls:
             return False
@@ -196,8 +194,7 @@ class Simulation:
         ----------
         strategy
             ``"spatial_hash"`` (uniform grid) or ``"quadrants"`` (legacy
-            4-quadrant bucketing). Takes effect on the next call to
-            :meth:`step`.
+            4-quadrant bucketing). Takes effect on the next step in the simulation.
 
         Raises
         ------

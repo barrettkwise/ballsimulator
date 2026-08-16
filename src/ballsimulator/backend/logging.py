@@ -12,7 +12,8 @@ _DEFAULT_FORMAT = "%(asctime)s %(levelname)-7s %(name)s: %(message)s"
 def setup_logging(
     level: int | str = logging.INFO, *, stream: IO[str] | None = None, fmt: str = _DEFAULT_FORMAT
 ) -> logging.Logger:
-    """Configure the ``ballsimulator`` logger.
+    """
+    Configure the ``ballsimulator`` logger.
 
     Parameters
     ----------
@@ -54,13 +55,7 @@ def setup_logging(
 
 
 def get_logger(name: str) -> logging.Logger:
-    """
-    Return a child logger under the ``ballsimulator`` namespace.
-
-    Prefer calling :func:`logging.getLogger(__name__)` directly in modules —
-    this helper exists for places that need a logger from a non-``__name__``
-    context (e.g. a dynamically built string).
-    """
+    """Return a child logger under the ``ballsimulator`` namespace."""
 
     if not name.startswith(_PACKAGE_LOGGER):
         name = f"{_PACKAGE_LOGGER}.{name}"

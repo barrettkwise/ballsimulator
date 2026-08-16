@@ -16,27 +16,23 @@ class SimConfig:
     Attributes
     ----------
     window_width, window_height
-        Logical window size in simulation units. The window is centered at
-        the origin, so x ranges over ``[-w/2, w/2]``.
+        The width and height of the simulation window.
     num_balls
         Number of balls to generate if not loading from a file.
     time_step
-        Seconds of simulated time advanced per frame (a.k.a. dt).
+        Seconds of simulated time advanced per frame.
     target_fps
-        Frames per second the renderer aims for. ``None`` means uncapped.
+        Frames per second the renderer aims for.
     length
-        Optional max simulated time in seconds. ``None`` = run forever.
+        Optional max simulated time in seconds.
     seed
-        Optional RNG seed for deterministic generation. ``None`` = random.
+        Optional RNG seed for deterministic generation.
     diameter_range
         Inclusive (min, max) diameter for randomly generated balls.
     speed_range
         Inclusive (min, max) magnitude for random initial velocities.
     broad_phase
-        Broad-phase collision strategy: ``"spatial_hash"`` (uniform grid,
-        the default) or ``"quadrants"`` (legacy 4-quadrant bucketing). The
-        active strategy can also be switched at runtime via
-        :meth:`Simulation.set_broad_phase`.
+        Broad-phase collision strategy. One of ``"spatial_hash"`` or ``"quadrants"``.
     """
 
     window_width: int = 1000

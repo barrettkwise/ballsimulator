@@ -26,7 +26,8 @@ class SpatialHash:
     def __init__(self, cell_size: float) -> None:
         if cell_size <= 0:
             raise ValueError(f"cell_size must be positive, got {cell_size!r}")
-        self.cell_size: float = float(cell_size)
+
+        self.cell_size = cell_size
         self._cells: dict[tuple[int, int], list[Ball]] = defaultdict(list)
 
     def clear(self) -> None:
@@ -55,9 +56,8 @@ class SpatialHash:
         """
         Yield unique ball pairs that share at least one cell.
 
-        Pairs are deduplicated: if (a, b) is yielded, (b, a) is not.
-        Each unordered pair is yielded at most once even if the balls
-        share multiple cells.
+        Pairs are deduplicated: if ``(a, b)`` is yielded, ``(b, a)`` is not.
+        Each unordered pair is yielded at most once even if the balls share multiple cells.
         """
 
         seen: set[tuple[int, int]] = set()
@@ -90,6 +90,6 @@ class SpatialHash:
 
     @property
     def num_cells(self) -> int:
-        """Number of currently occupied cells (for debugging/metrics)."""
+        """Number of currently occupied cells."""
 
         return len(self._cells)

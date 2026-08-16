@@ -41,7 +41,7 @@ def candidate_pairs(index: dict[int, list[Ball]]) -> list[tuple[Ball, Ball]]:
     - every other ball in its own quadrant, and
     - every ball in the on-axis bucket (quadrant 4).
 
-    Pairs are deduplicated: if (a, b) is yielded, (b, a) is not.
+    Pairs are deduplicated: if ``(a, b)`` is yielded, ``(b, a)`` is not.
     """
 
     pairs: list[tuple[Ball, Ball]] = []
@@ -71,6 +71,8 @@ def candidate_pairs(index: dict[int, list[Ball]]) -> list[tuple[Ball, Ball]]:
 
 
 def _add_pair(out: list[tuple[Ball, Ball]], seen: set[tuple[int, int]], a: Ball, b: Ball) -> None:
+    """Add a pair of balls to the output list if not already seen."""
+
     key = (id(a), id(b)) if id(a) < id(b) else (id(b), id(a))
     if key in seen:
         return

@@ -110,10 +110,12 @@ class Renderer:
 
         quit_requested = False
         pause_toggled = False
+
         # In offscreen mode we have no SDL window receiving events; the
         # caller is responsible for input (if any).
         if self.offscreen:
             return quit_requested, pause_toggled
+
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 quit_requested = True
@@ -143,14 +145,12 @@ class Renderer:
         if self.rc.show_stats:
             self._draw_stats(stats, paused, fps)
 
-        # Only present to the OS window when we actually own one. In offscreen
-        # mode the caller reads the surface buffer directly.
         if not self.offscreen:
             pygame.display.flip()
 
     @property
     def surface(self) -> pygame.Surface:
-        """The current draw target. Raises if :meth:`init` has not been called."""
+        """The current draw target. Raises if ``init`` has not been called yet."""
 
         if self._screen is None:
             raise RuntimeError("Renderer.init() must be called before accessing the surface")
@@ -190,6 +190,7 @@ class Renderer:
 
     def _draw_ball(self, ball: Ball) -> None:
         assert self._screen is not None
+
         color = self._ball_color_cache.get(ball.color)
         if color is None:
             color = _hex_to_rgb(ball.color)

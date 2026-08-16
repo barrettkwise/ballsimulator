@@ -13,7 +13,7 @@ __all__ = ["balls_overlap", "distance_between", "resolve_wall_collision", "resol
 
 
 def balls_overlap(a: Ball, b: Ball) -> bool:
-    """Return True if the two balls are overlapping (strictly)."""
+    """Return ``True`` if the two balls are overlapping (strictly)."""
 
     dx = a.position.x - b.position.x
     dy = a.position.y - b.position.y

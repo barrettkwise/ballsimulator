@@ -14,7 +14,7 @@ logger = logging.getLogger(__name__)
 
 class App:
     """
-    Run a simulation with a pygame window until the user quits.
+    Run the simulation until the user quits or the time limit is reached.
 
     Parameters
     ----------
@@ -25,7 +25,7 @@ class App:
     save_path
         If given, write the final ball state here on clean exit.
     headless
-        If True, run without a window (useful for benchmarks / tests).
+        If ``True``, run without a window (useful for benchmarks / tests).
         The loop still advances physics but draws nothing.
     """
 
@@ -108,7 +108,7 @@ class App:
             )
 
     def _try_load_or_generate(self) -> bool:
-        """Generate balls if we have none. Returns False if generation failed."""
+        """Generate balls if we have none. Returns ``False`` if generation failed."""
 
         self.sim.generate_balls()
         if not self.sim.balls:

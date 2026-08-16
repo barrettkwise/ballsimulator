@@ -14,21 +14,21 @@ __all__ = ["Ball"]
 @dataclass(slots=True)
 class Ball:
     """
-    A circular ball with position, velocity, and mass derived from color density.
+    A ball with position, velocity, and mass derived from color density.
 
     Attributes
     ----------
     position
         Center of the ball in window coordinates.
     velocity
-        Velocity vector (units/second).
+        Velocity vector.
     diameter
         Diameter of the ball. Must be a positive number.
     color
         Color name or hex string. Must be a key of ``MATERIAL_DENSITIES``.
     quadrant
         Index of the window quadrant the ball is currently in (0-3), or 4 if
-        it is close to an axis. Maintained by the simulation.
+        it is close to an axis.
     """
 
     position: Vector2D
