@@ -15,14 +15,14 @@ def make_sim(num_balls=10, seed=42, **kw) -> Simulation:
     return Simulation(config)
 
 
-def test_generate_balls_creates_requested_count():
+def test_generate_balls_creates_requested_count() -> None:
     sim = make_sim(num_balls=25)
     assert sim.balls == []
     sim.generate_balls()
     assert len(sim.balls) == 25
 
 
-def test_generated_balls_do_not_overlap():
+def test_generated_balls_do_not_overlap() -> None:
     sim = make_sim(num_balls=30, seed=1)
     sim.generate_balls()
     for i, a in enumerate(sim.balls):
@@ -33,7 +33,7 @@ def test_generated_balls_do_not_overlap():
             assert dx * dx + dy * dy >= min_dist * min_dist
 
 
-def test_generate_balls_is_deterministic_with_seed():
+def test_generate_balls_is_deterministic_with_seed() -> None:
     s1 = make_sim(num_balls=20, seed=99)
     s2 = make_sim(num_balls=20, seed=99)
     s1.generate_balls()
@@ -42,7 +42,7 @@ def test_generate_balls_is_deterministic_with_seed():
     assert [b.color for b in s1.balls] == [b.color for b in s2.balls]
 
 
-def test_step_advances_time_and_step_count():
+def test_step_advances_time_and_step_count() -> None:
     sim = make_sim(num_balls=5, seed=7, time_step=0.1)
     sim.generate_balls()
     stats = sim.step()
@@ -51,7 +51,7 @@ def test_step_advances_time_and_step_count():
     assert stats.ball_count == 5
 
 
-def test_step_moves_balls():
+def test_step_moves_balls() -> None:
     sim = make_sim(num_balls=1, seed=1, time_step=1.0)
     sim.generate_balls()
     ball = sim.balls[0]
@@ -62,7 +62,7 @@ def test_step_moves_balls():
     assert ball.position != start_pos
 
 
-def test_step_with_no_balls_is_safe():
+def test_step_with_no_balls_is_safe() -> None:
     sim = make_sim(num_balls=0, seed=1)
     sim.generate_balls()
     assert sim.balls == []
@@ -70,7 +70,7 @@ def test_step_with_no_balls_is_safe():
     assert stats.ball_count == 0
 
 
-def test_is_finished_respects_length():
+def test_is_finished_respects_length() -> None:
     config = SimConfig(num_balls=1, seed=1, length=5.0)
     sim = Simulation(config)
     assert not sim.is_finished(0.0)
@@ -79,13 +79,13 @@ def test_is_finished_respects_length():
     assert sim.is_finished(10.0)
 
 
-def test_is_finished_false_when_no_length():
+def test_is_finished_false_when_no_length() -> None:
     config = SimConfig(num_balls=1, seed=1, length=None)
     sim = Simulation(config)
     assert not sim.is_finished(1000.0)
 
 
-def test_balls_stay_within_bounds_after_many_steps():
+def test_balls_stay_within_bounds_after_many_steps() -> None:
     """No ball should tunnel through a wall over a long run."""
     sim = make_sim(num_balls=15, seed=3, time_step=1 / 60)
     sim.generate_balls()
@@ -101,18 +101,18 @@ def test_balls_stay_within_bounds_after_many_steps():
 # --- broad-phase toggle -------------------------------------------------
 
 
-def test_default_broad_phase_is_spatial_hash():
+def test_default_broad_phase_is_spatial_hash() -> None:
     sim = make_sim(num_balls=1, seed=1)
     assert sim.broad_phase == "spatial_hash"
 
 
-def test_broad_phase_from_config_quadrants():
+def test_broad_phase_from_config_quadrants() -> None:
     config = SimConfig(num_balls=1, seed=1, broad_phase="quadrants")
     sim = Simulation(config)
     assert sim.broad_phase == "quadrants"
 
 
-def test_set_broad_phase_switches_strategy():
+def test_set_broad_phase_switches_strategy() -> None:
     sim = make_sim(num_balls=1, seed=1)
     assert sim.broad_phase == "spatial_hash"
     sim.set_broad_phase("quadrants")
@@ -124,7 +124,7 @@ def test_set_broad_phase_switches_strategy():
     assert sim.config.broad_phase == "spatial_hash"
 
 
-def test_set_broad_phase_rejects_invalid_value():
+def test_set_broad_phase_rejects_invalid_value() -> None:
     sim = make_sim(num_balls=1, seed=1)
     with pytest.raises(ValueError):
         sim.set_broad_phase("grid")  # type: ignore[arg-type]
@@ -132,7 +132,7 @@ def test_set_broad_phase_rejects_invalid_value():
         sim.set_broad_phase("")  # type: ignore[arg-type]
 
 
-def test_step_runs_under_quadrants_broad_phase():
+def test_step_runs_under_quadrants_broad_phase() -> None:
     """Stepping with the quadrants broad-phase should not raise."""
     sim = make_sim(num_balls=5, seed=2, time_step=0.1, broad_phase="quadrants")
     sim.generate_balls()
@@ -144,7 +144,7 @@ def test_step_runs_under_quadrants_broad_phase():
 def test_collision_detected_under_both_broad_phases():
     """An overlapping pair should collide the same way under either strategy."""
 
-    def make_overlapping_sim(broad_phase):
+    def make_overlapping_sim(broad_phase) -> Simulation:
         config = SimConfig(
             num_balls=2,
             seed=1,
@@ -177,7 +177,7 @@ def test_collision_detected_under_both_broad_phases():
     assert sim_q.balls[1].velocity.x == pytest.approx(v_a_before)
 
 
-def test_broad_phase_toggle_mid_run_is_safe():
+def test_broad_phase_toggle_mid_run_is_safe() -> None:
     """Switching the strategy between steps should not corrupt state."""
     sim = make_sim(num_balls=6, seed=4, time_step=1 / 60)
     sim.generate_balls()

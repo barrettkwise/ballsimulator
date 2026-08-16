@@ -16,20 +16,20 @@ def make_ball(x, y, diameter=10, color="red") -> Ball:
 # --- construction --------------------------------------------------------
 
 
-def test_rejects_non_positive_cell_size():
+def test_rejects_non_positive_cell_size() -> None:
     with pytest.raises(ValueError):
         SpatialHash(0)
     with pytest.raises(ValueError):
         SpatialHash(-5)
 
 
-def test_empty_hash_yields_no_pairs():
+def test_empty_hash_yields_no_pairs() -> None:
     sh = SpatialHash(15)
     assert list(sh.candidate_pairs()) == []
     assert sh.num_cells == 0
 
 
-def test_clear_resets():
+def test_clear_resets() -> None:
     sh = SpatialHash(15)
     sh.insert(make_ball(0, 0))
     sh.insert(make_ball(1, 1))
@@ -42,7 +42,7 @@ def test_clear_resets():
 # --- pairing -------------------------------------------------------------
 
 
-def test_nearby_balls_are_paired():
+def test_nearby_balls_are_paired() -> None:
     sh = SpatialHash(15)
     a = make_ball(0, 0)
     b = make_ball(5, 5)  # same cell as a
@@ -53,7 +53,7 @@ def test_nearby_balls_are_paired():
     assert {id(pairs[0][0]), id(pairs[0][1])} == {id(a), id(b)}
 
 
-def test_far_balls_not_paired():
+def test_far_balls_not_paired() -> None:
     sh = SpatialHash(15)
     a = make_ball(0, 0)
     b = make_ball(500, 500)  # far away — different cells, no overlap
@@ -63,7 +63,7 @@ def test_far_balls_not_paired():
     assert pairs == []
 
 
-def test_no_duplicate_pairs_across_shared_cells():
+def test_no_duplicate_pairs_across_shared_cells() -> None:
     """Two balls sharing multiple cells should yield exactly one pair."""
 
     sh = SpatialHash(5)
@@ -75,7 +75,7 @@ def test_no_duplicate_pairs_across_shared_cells():
     assert len(pairs) == 1
 
 
-def test_adjacent_cells_are_checked():
+def test_adjacent_cells_are_checked() -> None:
     """Balls in neighboring cells (but not the same cell) must be paired.
 
     This is the core correctness requirement: if two balls are in adjacent
@@ -95,7 +95,7 @@ def test_adjacent_cells_are_checked():
     assert len(pairs) == 1
 
 
-def test_pairs_are_unique_when_many_balls():
+def test_pairs_are_unique_when_many_balls() -> None:
     sh = SpatialHash(15)
     balls = [make_ball(x, 0) for x in range(0, 30, 5)]  # 6 balls, some share cells
     for b in balls:
@@ -112,7 +112,7 @@ def test_pairs_are_unique_when_many_balls():
 # --- large balls span cells ----------------------------------------------
 
 
-def test_large_ball_spans_multiple_cells():
+def test_large_ball_spans_multiple_cells() -> None:
     """A ball bigger than cell_size should be inserted into all spanned cells."""
 
     sh = SpatialHash(10)
@@ -131,7 +131,7 @@ def test_large_ball_spans_multiple_cells():
 # --- negative coordinates ------------------------------------------------
 
 
-def test_negative_coordinates_floor_correctly():
+def test_negative_coordinates_floor_correctly() -> None:
     """Cells must tile consistently across the origin."""
 
     sh = SpatialHash(10)
@@ -149,7 +149,7 @@ def test_negative_coordinates_floor_correctly():
     assert len(pairs) == 1
 
 
-def test_origin_straddling_balls_paired():
+def test_origin_straddling_balls_paired() -> None:
     """Balls on opposite sides of the origin axis must be findable."""
 
     sh = SpatialHash(15)
@@ -165,7 +165,7 @@ def test_origin_straddling_balls_paired():
 # --- integration with simulation -----------------------------------------
 
 
-def test_sim_uses_spatial_hash_for_collisions():
+def test_sim_uses_spatial_hash_for_collisions() -> None:
     """The simulation should detect collisions via the spatial hash."""
 
     from ballsimulator.backend.config import SimConfig

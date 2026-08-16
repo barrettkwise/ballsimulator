@@ -66,6 +66,12 @@ def build_parser() -> argparse.ArgumentParser:
         "--headless", action="store_true", help="run without a window (benchmarking / tests)"
     )
     p.add_argument(
+        "--qt",
+        action="store_true",
+        help="launch the PySide6 + pyqtgraph GUI instead of the plain pygame window "
+        "(requires the 'qt' extra: pip install ballsimulator[qt])",
+    )
+    p.add_argument(
         "--broad-phase",
         choices=["spatial_hash", "quadrants"],
         default=SimConfig().broad_phase,
@@ -86,6 +92,23 @@ def main(argv: list[str] | None = None) -> int:
         seed=args.seed,
         broad_phase=args.broad_phase,
     )
+    if args.qt:
+        # Lazy import so the qt extra isn't required for the pygame path.
+        try:
+            from ballsimulator.frontend.qt import run_qt
+        except ImportError as exc:
+            print(
+                f"The --qt GUI needs the 'qt' extra (PySide6, qtpy, pyqtgraph): {exc}.\n"
+                "Install it with: pip install ballsimulator[qt]",
+                file=sys.stderr,
+            )
+            return 1
+        try:
+            return run_qt(config, load_path=args.load)
+        except KeyboardInterrupt:
+            print("\nInterrupted.", file=sys.stderr)
+            return 130
+
     app = App(config, load_path=args.load, save_path=args.save, headless=args.headless)
     try:
         app.run()

@@ -66,10 +66,13 @@ class Renderer:
         sim: Simulation,
         title: str = "Ball Simulator",
         render_config: RenderConfig | None = None,
+        *,
+        offscreen: bool = False,
     ) -> None:
         self.sim = sim
         self.title = title
         self.rc = render_config or RenderConfig()
+        self.offscreen = offscreen
         self._initialized = False
         self._screen: pygame.Surface | None = None
         self._font: pygame.font.Font | None = None
@@ -86,7 +89,11 @@ class Renderer:
         sim_h = self.sim.config.window_height
         screen_w = max(1, int(sim_w * self.rc.pixel_scale))
         screen_h = max(1, int(sim_h * self.rc.pixel_scale))
-        self._screen = pygame.display.set_mode((screen_w, screen_h))
+        # In offscreen mode (e.g. embedded in a Qt widget) we create a hidden
+        # SDL window so we can still blit to it and hand the surface buffer
+        # to Qt as a QImage. No SDL event pump is required in that case.
+        flags = pygame.HIDDEN if self.offscreen else 0
+        self._screen = pygame.display.set_mode((screen_w, screen_h), flags)
         pygame.display.set_caption(self.title)
         self._font = pygame.font.SysFont("monospace", self.rc.font_size)
         self._initialized = True
@@ -103,6 +110,10 @@ class Renderer:
 
         quit_requested = False
         pause_toggled = False
+        # In offscreen mode we have no SDL window receiving events; the host
+        # (e.g. a Qt window) is responsible for input.
+        if self.offscreen:
+            return quit_requested, pause_toggled
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 quit_requested = True
@@ -132,7 +143,18 @@ class Renderer:
         if self.rc.show_stats:
             self._draw_stats(stats, paused, fps)
 
-        pygame.display.flip()
+        # Only present to the OS window when we actually own one. In offscreen
+        # mode the Qt widget reads the surface buffer directly.
+        if not self.offscreen:
+            pygame.display.flip()
+
+    @property
+    def surface(self) -> pygame.Surface:
+        """The current draw target. Raises if :meth:`init` has not been called."""
+
+        if self._screen is None:
+            raise RuntimeError("Renderer.init() must be called before accessing the surface")
+        return self._screen
 
     def _to_screen(self, x: float, y: float) -> tuple[int, int]:
         """Convert simulation coords (origin center) to screen coords (origin TL)."""

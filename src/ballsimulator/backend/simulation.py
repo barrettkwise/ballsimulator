@@ -33,6 +33,7 @@ class SimStats:
     elapsed: float = 0.0  # wall-clock seconds of the last step
     ball_count: int = 0
     ball_memory_bytes: int = 0
+    collisions: int = 0
 
 
 class Simulation:
@@ -128,9 +129,11 @@ class Simulation:
             index = build_quadrant_index(self.balls)
             candidates = candidate_pairs(index)
 
+        collisions = 0
         for a, b in candidates:
             if balls_overlap(a, b):
                 resolve_ball_collision(a, b)
+                collisions += 1
 
         if self.balls:
             xs = np.array([b.position.x for b in self.balls])
@@ -147,6 +150,7 @@ class Simulation:
         self.stats.step += 1
         self.stats.ball_count = len(self.balls)
         self.stats.ball_memory_bytes = sum(sys.getsizeof(b) for b in self.balls)
+        self.stats.collisions = collisions
 
         return self.stats
 

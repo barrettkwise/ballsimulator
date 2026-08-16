@@ -11,21 +11,21 @@ def make_ball(x, y) -> Ball:
     return Ball(Vector2D(x, y), Vector2D(0, 0), 10, "red")
 
 
-def test_quadrant_for_each_region():
+def test_quadrant_for_each_region() -> None:
     assert quadrant_for(100, 100) == 0
     assert quadrant_for(-100, 100) == 1
     assert quadrant_for(-100, -100) == 2
     assert quadrant_for(100, -100) == 3
 
 
-def test_quadrant_for_on_axis():
+def test_quadrant_for_on_axis() -> None:
     assert quadrant_for(0, 100) == 4
     assert quadrant_for(100, 0) == 4
     assert quadrant_for(5, 100) == 4  # within tolerance
     assert quadrant_for(100, -9) == 4  # within tolerance
 
 
-def test_build_quadrant_index_assigns_each_ball_once():
+def test_build_quadrant_index_assigns_each_ball_once() -> None:
     balls = [
         make_ball(100, 100),  # 0
         make_ball(-100, 100),  # 1
@@ -41,7 +41,7 @@ def test_build_quadrant_index_assigns_each_ball_once():
     assert index[4] == [balls[2]]
 
 
-def test_candidate_pairs_no_duplicates():
+def test_candidate_pairs_no_duplicates() -> None:
     balls = [make_ball(x, 0) for x in range(6)]  # all on-axis (quadrant 4)
     index = build_quadrant_index(balls)
     pairs = candidate_pairs(index)
@@ -55,7 +55,7 @@ def test_candidate_pairs_no_duplicates():
         keys.add(key)
 
 
-def test_candidate_pairs_within_quadrant_only():
+def test_candidate_pairs_within_quadrant_only() -> None:
     """Two balls in the same quadrant should be paired; far quadrants should not."""
     balls = [make_ball(100, 100), make_ball(110, 100), make_ball(-100, -100)]
     index = build_quadrant_index(balls)

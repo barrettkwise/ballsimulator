@@ -16,20 +16,20 @@ def make_balls(n=3) -> list[Ball]:
     return [Ball(Vector2D(i, i), Vector2D(1, 1), 10, "red", quadrant=i % 5) for i in range(n)]
 
 
-def test_save_then_load_round_trips(tmp_path: Path):
+def test_save_then_load_round_trips(tmp_path: Path) -> None:
     balls = make_balls(5)
     path = tmp_path / "balls.pkl"
     save_balls(balls, path)
     loaded = load_balls(path)
     assert len(loaded) == 5
-    for orig, got in zip(balls, loaded):
+    for orig, got in zip(balls, loaded, strict=True):
         assert got.position == orig.position
         assert got.velocity == orig.velocity
         assert got.color == orig.color
         assert got.quadrant == orig.quadrant
 
 
-def test_save_writes_single_file(tmp_path: Path):
+def test_save_writes_single_file(tmp_path: Path) -> None:
     balls = make_balls(3)
     path = tmp_path / "balls.pkl"
     save_balls(balls, path)
@@ -42,7 +42,7 @@ def test_save_writes_single_file(tmp_path: Path):
     assert isinstance(payload["balls"], list)
 
 
-def test_load_legacy_v1_format_includes_all_quadrants(tmp_path: Path):
+def test_load_legacy_v1_format_includes_all_quadrants(tmp_path: Path) -> None:
     """Legacy format wrote one pickle frame per quadrant but only loaded 4.
 
     The new loader must flatten ALL frames (including quadrant 4) so no
@@ -65,7 +65,7 @@ def test_load_legacy_v1_format_includes_all_quadrants(tmp_path: Path):
     assert {b.quadrant for b in loaded} == {0, 1, 2, 3, 4}
 
 
-def test_load_rejects_unknown_version(tmp_path: Path):
+def test_load_rejects_unknown_version(tmp_path: Path) -> None:
     path = tmp_path / "bad.pkl"
     with path.open("wb") as f:
         pickle.dump({"version": 999, "balls": []}, f)
