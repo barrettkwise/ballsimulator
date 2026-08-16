@@ -3,14 +3,18 @@ requires      = ["setuptools>=68", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name            = "ballsimulator"
-version         = "2.0.0"
-description     = "A 2D ball physics simulator with elastic collisions, rendered with pygame."
-readme          = "README.md"
+name = "ballsimulator"
+version = "2.0.0"
+description = "A 2D ball physics simulator with elastic collisions, rendered with pygame."
+readme = "README.md"
 requires-python = ">=3.10"
-license         = { text = "MIT" }
-authors         = [{ name = "Barrett Wise" }]
-dependencies    = ["pygame>=2.5", "pygame-ce>=2.4; platform_system != 'Windows'"]
+license = { text = "MIT" }
+authors = [{ name = "Barrett Wise" }]
+dependencies = [
+    "pygame>=2.5",
+    "pygame-ce>=2.4; platform_system != 'Windows'",
+    "numpy>=1.20",
+]
 
 [project.optional-dependencies]
 dev = ["pytest>=7.0", "pytest-cov>=4.0"]

@@ -9,7 +9,9 @@ from __future__ import annotations
 
 import random
 import sys
-from dataclasses import dataclass, field
+from dataclasses import dataclass
+
+import numpy as np
 
 from ballsimulator.ball import Ball
 from ballsimulator.config import SimConfig
@@ -80,13 +82,12 @@ class Simulation:
     def _overlaps_any(self, pos: Vector2D, radius: float) -> bool:
         """True if a ball of ``radius`` at ``pos`` overlaps any existing ball."""
 
-        for b in self.balls:
-            dx = b.position.x - pos.x
-            dy = b.position.y - pos.y
-            min_dist = b.radius + radius
-            if dx * dx + dy * dy < min_dist * min_dist:
-                return True
-        return False
+        if not self.balls:
+            return False
+        xs = np.array([b.position.x for b in self.balls])
+        ys = np.array([b.position.y for b in self.balls])
+        radii = np.array([b.radius for b in self.balls])
+        return bool(np.any(np.hypot(xs - pos.x, ys - pos.y) < radii + radius))
 
     # --- stepping ---------------------------------------------------------
 
@@ -114,9 +115,16 @@ class Simulation:
             if balls_overlap(a, b):
                 resolve_ball_collision(a, b)
 
-        # 3. Integrate positions.
-        for ball in self.balls:
-            ball.step(dt)
+        # 3. Integrate positions (vectorized: p += v * dt).
+        if self.balls:
+            xs = np.array([b.position.x for b in self.balls])
+            ys = np.array([b.position.y for b in self.balls])
+            vxs = np.array([b.velocity.x for b in self.balls])
+            vys = np.array([b.velocity.y for b in self.balls])
+            new_x = xs + vxs * dt
+            new_y = ys + vys * dt
+            for ball, nx, ny in zip(self.balls, new_x, new_y, strict=True):
+                ball.position = Vector2D(float(nx), float(ny))
 
         self.time += dt
         self.stats.step += 1

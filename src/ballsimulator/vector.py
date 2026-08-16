@@ -3,12 +3,14 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from math import atan2, sqrt
+
+import numpy as np
 
 
 @dataclass(slots=True)
 class Vector2D:
-    """A two-dimensional vector with Cartesian coordinates.
+    """
+    A two-dimensional vector with Cartesian coordinates.
 
     Immutable, hashable, and supports the usual arithmetic operations:
 
@@ -39,7 +41,9 @@ class Vector2D:
         """Scalar (dot) product of self and other."""
 
         self._require_vector(other)
-        return self.x * other.x + self.y * other.y
+        a = np.array([self.x, self.y])
+        b = np.array([other.x, other.y])
+        return float(a @ b)
 
     # `a @ b` is an alias for `a.dot(b)`.
     __matmul__ = dot
@@ -70,18 +74,18 @@ class Vector2D:
     def __abs__(self) -> float:
         """Magnitude of the vector."""
 
-        return sqrt(self.x * self.x + self.y * self.y)
+        return float(np.hypot(self.x, self.y))
 
     def distance_to(self, other: Vector2D) -> float:
         """Euclidean distance between two vectors (treated as points)."""
 
         self._require_vector(other)
-        return abs(self - other)
+        return float(np.hypot(self.x - other.x, self.y - other.y))
 
     def to_polar(self) -> tuple[float, float]:
         """Return ``(magnitude, angle_radians)``."""
 
-        return abs(self), atan2(self.y, self.x)
+        return float(np.hypot(self.x, self.y)), float(np.arctan2(self.y, self.x))
 
     @staticmethod
     def _require_vector(other: object) -> None:

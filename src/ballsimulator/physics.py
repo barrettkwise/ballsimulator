@@ -8,6 +8,8 @@ collision formula using the full contact normal.
 
 from __future__ import annotations
 
+import numpy as np
+
 from ballsimulator.ball import Ball
 from ballsimulator.vector import Vector2D
 
@@ -19,12 +21,10 @@ def balls_overlap(a: Ball, b: Ball) -> bool:
     colliding — this avoids sticky/repeated collisions between resting balls.
     """
 
-    # Inline the distance check for speed; this runs every frame for every pair.
+    # Strict < so touching balls don't count as colliding.
     dx = a.position.x - b.position.x
     dy = a.position.y - b.position.y
-    center_dist_sq = dx * dx + dy * dy
-    radii_sum = a.radius + b.radius
-    return center_dist_sq < radii_sum * radii_sum
+    return float(np.hypot(dx, dy)) < a.radius + b.radius
 
 
 def distance_between(a_pos: Vector2D, b_pos: Vector2D) -> float:
@@ -76,13 +76,15 @@ def resolve_ball_collision(a: Ball, b: Ball) -> None:
     """
 
     delta = a.position - b.position
-    dist_sq = delta.x * delta.x + delta.y * delta.y
+    delta_arr = np.array([delta.x, delta.y])
+    dist_sq = float(delta_arr @ delta_arr)
     if dist_sq == 0.0:
         return
 
-    rel_velocity = a.velocity - b.velocity
+    rel = a.velocity - b.velocity
+    rel_arr = np.array([rel.x, rel.y])
     # Scalar projection of relative velocity onto the contact normal.
-    speed_along_normal = rel_velocity.dot(delta)
+    speed_along_normal = float(rel_arr @ delta_arr)
 
     # Balls separating already — don't pull them back together.
     if speed_along_normal > 0:
