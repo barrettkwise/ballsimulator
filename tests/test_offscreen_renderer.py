@@ -1,5 +1,5 @@
-"""Tests for the SimStats.collisions counter and the offscreen renderer that
-the Qt widget relies on. The Qt widget itself is smoke-tested via the CLI."""
+"""Tests for the SimStats.collisions counter and the offscreen renderer used in
+headless mode."""
 
 from __future__ import annotations
 
@@ -62,8 +62,8 @@ def test_collisions_counted_under_both_broad_phases() -> None:
 
 
 # --- Offscreen renderer --------------------------------------------------
-# These exercise the code path the Qt widget uses: draw to a hidden surface
-# without a real SDL window, then read the buffer back.
+# These exercise the offscreen code path: draw to a hidden surface without a
+# real SDL window, then read the buffer back.
 
 
 @pytest.fixture
@@ -98,34 +98,3 @@ def test_surface_raises_before_init() -> None:
     r = Renderer(sim, offscreen=True)
     with pytest.raises(RuntimeError, match="init"):
         _ = r.surface
-
-
-# --- Qt widget smoke test (skipped without the qt extra) ----------------
-
-
-def test_qt_main_window_constructs() -> None:
-    """Construct the Qt MainWindow and pump one frame to ensure the wiring
-    (pygame widget + pyqtgraph panel + controls) doesn't blow up. Skipped if
-    the qt extra isn't installed."""
-    pytest.importorskip("qtpy")
-    pytest.importorskip("PySide6")
-    pytest.importorskip("pyqtgraph")
-
-    import os
-
-    os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
-
-    from qtpy.QtWidgets import QApplication
-
-    from ballsimulator.frontend.qt.main_window import MainWindow
-
-    app = QApplication.instance() or QApplication([])
-    cfg = SimConfig(num_balls=10, window_width=200, window_height=200, seed=7)
-    win = MainWindow(cfg)
-    win.show()
-    win.canvas.start()
-    # Pump one frame synchronously.
-    win.canvas._tick()  # noqa: SLF001
-    win.canvas.stop()
-    win.close()
-    app.processEvents()

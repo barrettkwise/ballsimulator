@@ -89,9 +89,9 @@ class Renderer:
         sim_h = self.sim.config.window_height
         screen_w = max(1, int(sim_w * self.rc.pixel_scale))
         screen_h = max(1, int(sim_h * self.rc.pixel_scale))
-        # In offscreen mode (e.g. embedded in a Qt widget) we create a hidden
-        # SDL window so we can still blit to it and hand the surface buffer
-        # to Qt as a QImage. No SDL event pump is required in that case.
+        # In offscreen mode (e.g. headless tests) we create a hidden SDL
+        # window so we can still blit to it and read the surface buffer back
+        # directly. No SDL event pump is required in that case.
         flags = pygame.HIDDEN if self.offscreen else 0
         self._screen = pygame.display.set_mode((screen_w, screen_h), flags)
         pygame.display.set_caption(self.title)
@@ -110,8 +110,8 @@ class Renderer:
 
         quit_requested = False
         pause_toggled = False
-        # In offscreen mode we have no SDL window receiving events; the host
-        # (e.g. a Qt window) is responsible for input.
+        # In offscreen mode we have no SDL window receiving events; the
+        # caller is responsible for input (if any).
         if self.offscreen:
             return quit_requested, pause_toggled
         for event in pygame.event.get():
@@ -144,7 +144,7 @@ class Renderer:
             self._draw_stats(stats, paused, fps)
 
         # Only present to the OS window when we actually own one. In offscreen
-        # mode the Qt widget reads the surface buffer directly.
+        # mode the caller reads the surface buffer directly.
         if not self.offscreen:
             pygame.display.flip()
 
