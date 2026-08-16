@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import math
 
+import numpy as np
 import pytest
 
 from ballsimulator.vector import Vector2D
@@ -91,3 +92,55 @@ def test_addition_rejects_non_vector():
 def test_scalar_mul_rejects_non_number():
     with pytest.raises(TypeError):
         Vector2D(1, 1) * "two"  # type: ignore[operator]
+
+
+# --- configurable precision ----------------------------------------------
+
+
+def test_default_precision_is_float64():
+    v = Vector2D(3, 4)
+    assert v.x.dtype == np.dtype(np.float64)
+    assert v.y.dtype == np.dtype(np.float64)
+
+
+def test_set_dtype_changes_precision_for_new_vectors():
+    Vector2D.set_dtype(np.float32)
+    try:
+        v = Vector2D(3, 4)
+        assert v.x.dtype == np.dtype(np.float32)
+        assert v.y.dtype == np.dtype(np.float32)
+        # Values are preserved (coerced, not truncated to int).
+        assert v.x == pytest.approx(3)
+        assert v.y == pytest.approx(4)
+    finally:
+        # Restore the default so other tests are unaffected.
+        Vector2D.set_dtype(np.float64)
+
+
+def test_set_dtype_accepts_string_specifier():
+    Vector2D.set_dtype("float16")
+    try:
+        v = Vector2D(1, 2)
+        assert v.x.dtype == np.dtype(np.float16)
+    finally:
+        Vector2D.set_dtype(np.float64)
+
+
+def test_set_dtype_rejects_integer_types():
+    with pytest.raises(ValueError, match="floating-point"):
+        Vector2D.set_dtype(np.int32)
+
+
+def test_set_dtype_rejects_non_numeric():
+    with pytest.raises(TypeError):
+        Vector2D.set_dtype("not-a-dtype")  # type: ignore[arg-type]
+
+
+def test_arithmetic_preserves_configured_precision():
+    Vector2D.set_dtype(np.float32)
+    try:
+        v = (Vector2D(1, 2) + Vector2D(3, 4)) * 2
+        assert v.x.dtype == np.dtype(np.float32)
+        assert v.y.dtype == np.dtype(np.float32)
+    finally:
+        Vector2D.set_dtype(np.float64)
