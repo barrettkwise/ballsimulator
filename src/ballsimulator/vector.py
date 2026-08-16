@@ -30,8 +30,8 @@ class Vector2D:
 
     dtype: ClassVar[np.dtype] = np.dtype(np.float64)
 
-    x: np.float64
-    y: np.float64
+    x: np.floating
+    y: np.floating
 
     @classmethod
     def set_dtype(cls, dtype: type | np.dtype | str) -> None:
