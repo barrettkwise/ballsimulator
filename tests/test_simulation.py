@@ -4,8 +4,10 @@ from __future__ import annotations
 
 import pytest
 
+from ballsimulator.backend.ball import Ball
 from ballsimulator.backend.config import SimConfig
 from ballsimulator.backend.simulation import Simulation
+from ballsimulator.backend.vector import Vector2D
 
 
 def make_sim(num_balls=10, seed=42, **kw) -> Simulation:
@@ -94,3 +96,97 @@ def test_balls_stay_within_bounds_after_many_steps():
     for b in sim.balls:
         assert -half_w - 1 <= b.position.x <= half_w + 1, f"ball at x={b.position.x} escaped bounds"
         assert -half_h - 1 <= b.position.y <= half_h + 1, f"ball at y={b.position.y} escaped bounds"
+
+
+# --- broad-phase toggle -------------------------------------------------
+
+
+def test_default_broad_phase_is_spatial_hash():
+    sim = make_sim(num_balls=1, seed=1)
+    assert sim.broad_phase == "spatial_hash"
+
+
+def test_broad_phase_from_config_quadrants():
+    config = SimConfig(num_balls=1, seed=1, broad_phase="quadrants")
+    sim = Simulation(config)
+    assert sim.broad_phase == "quadrants"
+
+
+def test_set_broad_phase_switches_strategy():
+    sim = make_sim(num_balls=1, seed=1)
+    assert sim.broad_phase == "spatial_hash"
+    sim.set_broad_phase("quadrants")
+    assert sim.broad_phase == "quadrants"
+    # Config stays in sync with the runtime choice.
+    assert sim.config.broad_phase == "quadrants"
+    sim.set_broad_phase("spatial_hash")
+    assert sim.broad_phase == "spatial_hash"
+    assert sim.config.broad_phase == "spatial_hash"
+
+
+def test_set_broad_phase_rejects_invalid_value():
+    sim = make_sim(num_balls=1, seed=1)
+    with pytest.raises(ValueError):
+        sim.set_broad_phase("grid")  # type: ignore[arg-type]
+    with pytest.raises(ValueError):
+        sim.set_broad_phase("")  # type: ignore[arg-type]
+
+
+def test_step_runs_under_quadrants_broad_phase():
+    """Stepping with the quadrants broad-phase should not raise."""
+    sim = make_sim(num_balls=5, seed=2, time_step=0.1, broad_phase="quadrants")
+    sim.generate_balls()
+    stats = sim.step()
+    assert stats.ball_count == 5
+    assert stats.step == 1
+
+
+def test_collision_detected_under_both_broad_phases():
+    """An overlapping pair should collide the same way under either strategy."""
+
+    def make_overlapping_sim(broad_phase):
+        config = SimConfig(
+            num_balls=2,
+            seed=1,
+            window_width=100,
+            window_height=100,
+            time_step=0.01,
+            diameter_range=(10, 10),
+            broad_phase=broad_phase,
+        )
+        sim = Simulation(config)
+        sim.balls = [
+            Ball(Vector2D(-4, 0), Vector2D(100, 0), 10, "orange"),
+            Ball(Vector2D(4, 0), Vector2D(-100, 0), 10, "orange"),
+        ]
+        return sim
+
+    # Spatial hash
+    sim_sh = make_overlapping_sim("spatial_hash")
+    v_a_before = sim_sh.balls[0].velocity.x
+    v_b_before = sim_sh.balls[1].velocity.x
+    sim_sh.step()
+    # Equal mass → velocities exchanged after a head-on elastic collision.
+    assert sim_sh.balls[0].velocity.x == pytest.approx(v_b_before)
+    assert sim_sh.balls[1].velocity.x == pytest.approx(v_a_before)
+
+    # Quadrants — same setup, same expected outcome.
+    sim_q = make_overlapping_sim("quadrants")
+    sim_q.step()
+    assert sim_q.balls[0].velocity.x == pytest.approx(v_b_before)
+    assert sim_q.balls[1].velocity.x == pytest.approx(v_a_before)
+
+
+def test_broad_phase_toggle_mid_run_is_safe():
+    """Switching the strategy between steps should not corrupt state."""
+    sim = make_sim(num_balls=6, seed=4, time_step=1 / 60)
+    sim.generate_balls()
+    sim.step()
+    sim.set_broad_phase("quadrants")
+    sim.step()
+    sim.set_broad_phase("spatial_hash")
+    sim.step()
+    # All balls still in bounds after toggling.
+    for b in sim.balls:
+        assert -sim.half_width - 1 <= b.position.x <= sim.half_width + 1
+        assert -sim.half_height - 1 <= b.position.y <= sim.half_height + 1

@@ -1,8 +1,12 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import Literal
 
-__all__ = ["SimConfig"]
+__all__ = ["SimConfig", "BroadPhase"]
+
+# Broad-phase collision strategy selectable at construction or at runtime.
+BroadPhase = Literal["spatial_hash", "quadrants"]
 
 
 @dataclass(slots=True)
@@ -29,6 +33,11 @@ class SimConfig:
         Inclusive (min, max) diameter for randomly generated balls.
     speed_range
         Inclusive (min, max) magnitude for random initial velocities.
+    broad_phase
+        Broad-phase collision strategy: ``"spatial_hash"`` (uniform grid,
+        the default) or ``"quadrants"`` (legacy 4-quadrant bucketing). The
+        active strategy can also be switched at runtime via
+        :meth:`Simulation.set_broad_phase`.
     """
 
     window_width: int = 1000
@@ -40,3 +49,4 @@ class SimConfig:
     seed: int | None = None
     diameter_range: tuple[int, int] = (10, 15)
     speed_range: tuple[float, float] = (-100, 100)
+    broad_phase: BroadPhase = "spatial_hash"

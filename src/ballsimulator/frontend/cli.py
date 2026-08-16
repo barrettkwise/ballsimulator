@@ -65,6 +65,12 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument(
         "--headless", action="store_true", help="run without a window (benchmarking / tests)"
     )
+    p.add_argument(
+        "--broad-phase",
+        choices=["spatial_hash", "quadrants"],
+        default=SimConfig().broad_phase,
+        help="broad-phase collision strategy (default: %(default)s)",
+    )
     return p
 
 
@@ -78,6 +84,7 @@ def main(argv: list[str] | None = None) -> int:
         target_fps=args.fps,
         length=args.length,
         seed=args.seed,
+        broad_phase=args.broad_phase,
     )
     app = App(config, load_path=args.load, save_path=args.save, headless=args.headless)
     try:

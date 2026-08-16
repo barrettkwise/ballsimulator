@@ -65,6 +65,7 @@ class SpatialHash:
             n = len(cell_balls)
             if n < 2:
                 continue
+
             for i in range(n):
                 a = cell_balls[i]
                 for j in range(i + 1, n):
@@ -72,6 +73,7 @@ class SpatialHash:
                     key = (id(a), id(b)) if id(a) < id(b) else (id(b), id(a))
                     if key in seen:
                         continue
+
                     seen.add(key)
                     yield a, b
 

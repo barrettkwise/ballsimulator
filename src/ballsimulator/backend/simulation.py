@@ -7,15 +7,20 @@ from dataclasses import dataclass
 import numpy as np
 
 from ballsimulator.backend.ball import Ball
-from ballsimulator.backend.config import SimConfig
+from ballsimulator.backend.config import BroadPhase, SimConfig
 from ballsimulator.backend.constants import AVAILABLE_COLORS
 from ballsimulator.backend.physics import (
     balls_overlap,
     resolve_ball_collision,
     resolve_wall_collision,
 )
+from ballsimulator.backend.quadrants import build_quadrant_index, candidate_pairs
 from ballsimulator.backend.spatial_hash import SpatialHash
 from ballsimulator.backend.vector import Vector2D
+
+# Valid broad-phase strategy names (kept here so callers don't need to import
+# the Literal just to validate a string).
+_VALID_BROAD_PHASE: tuple[BroadPhase, ...] = ("spatial_hash", "quadrants")
 
 __all__ = ["SimStats", "Simulation"]
 
@@ -50,12 +55,9 @@ class Simulation:
         self.stats = SimStats()
         self._half_w = config.window_width / 2
         self._half_h = config.window_height / 2
-        # Cell size is the max possible ball diameter so a ball can never
-        # tunnel past a neighbor without sharing a cell.
         self._cell_size = float(max(config.diameter_range))
         self._spatial_hash = SpatialHash(self._cell_size)
-
-    # --- lifecycle --------------------------------------------------------
+        self.set_broad_phase(config.broad_phase)
 
     def generate_balls(self) -> None:
         """Generate ``config.num_balls`` balls with non-overlapping positions."""
@@ -98,8 +100,6 @@ class Simulation:
         radii = np.array([b.radius for b in self.balls])
         return bool(np.any(np.hypot(xs - pos.x, ys - pos.y) < radii + radius))
 
-    # --- stepping ---------------------------------------------------------
-
     def step(self, dt: float | None = None) -> SimStats:
         """
         Advance the simulation by one frame.
@@ -116,10 +116,19 @@ class Simulation:
         for ball in self.balls:
             resolve_wall_collision(ball, self._half_w, self._half_h)
 
-        self._spatial_hash.clear()
-        for ball in self.balls:
-            self._spatial_hash.insert(ball)
-        for a, b in self._spatial_hash.candidate_pairs():
+        # Broad phase: choose the configured strategy. Both yield candidate
+        # pairs that may be overlapping; the narrow phase (balls_overlap +
+        # resolve_ball_collision) is identical for both.
+        if self._broad_phase == "spatial_hash":
+            self._spatial_hash.clear()
+            for ball in self.balls:
+                self._spatial_hash.insert(ball)
+            candidates = self._spatial_hash.candidate_pairs()
+        else:
+            index = build_quadrant_index(self.balls)
+            candidates = candidate_pairs(index)
+
+        for a, b in candidates:
             if balls_overlap(a, b):
                 resolve_ball_collision(a, b)
 
@@ -140,6 +149,35 @@ class Simulation:
         self.stats.ball_memory_bytes = sum(sys.getsizeof(b) for b in self.balls)
 
         return self.stats
+
+    @property
+    def broad_phase(self) -> BroadPhase:
+        """Active broad-phase collision strategy (``"spatial_hash"`` or ``"quadrants"``)."""
+
+        return self._broad_phase
+
+    def set_broad_phase(self, strategy: BroadPhase) -> None:
+        """
+        Switch the broad-phase collision strategy at runtime.
+
+        Parameters
+        ----------
+        strategy
+            ``"spatial_hash"`` (uniform grid) or ``"quadrants"`` (legacy
+            4-quadrant bucketing). Takes effect on the next call to
+            :meth:`step`.
+
+        Raises
+        ------
+        ValueError
+            If ``strategy`` is not one of the supported names.
+        """
+
+        if strategy not in _VALID_BROAD_PHASE:
+            raise ValueError(f"broad_phase must be one of {_VALID_BROAD_PHASE!r}, got {strategy!r}")
+        self._broad_phase: BroadPhase = strategy
+        # Keep config in sync so the choice round-trips through serialization.
+        self.config.broad_phase = strategy
 
     @property
     def half_width(self) -> float:
