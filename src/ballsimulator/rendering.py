@@ -18,18 +18,13 @@ from dataclasses import dataclass
 import pygame
 
 from ballsimulator.ball import Ball
+from ballsimulator.constants import AXIS, BG, BORDER, TEXT, TEXT_DIM
 from ballsimulator.simulation import SimStats, Simulation
-
-# Colors (R, G, B).
-_BG = (18, 18, 24)
-_BORDER = (90, 90, 110)
-_AXIS = (55, 55, 75)
-_TEXT = (220, 220, 225)
-_TEXT_DIM = (150, 150, 160)
 
 
 def _hex_to_rgb(hex_str: str) -> tuple[int, int, int]:
     """Convert a ``#rrggbb`` string or a pygame color name to an (r,g,b) tuple."""
+
     if hex_str.startswith("#"):
         h = hex_str.lstrip("#")
         return tuple(int(h[i : i + 2], 16) for i in (0, 2, 4))  # type: ignore[return-value]
@@ -74,6 +69,7 @@ class Renderer:
 
     def init(self) -> None:
         """Initialize pygame and create the window. Call once before drawing."""
+
         if self._initialized:
             return
         pygame.init()
@@ -89,6 +85,7 @@ class Renderer:
 
     def close(self) -> None:
         """Tear down pygame."""
+
         if self._initialized:
             pygame.quit()
             self._initialized = False
@@ -104,6 +101,7 @@ class Renderer:
             ``quit_requested`` is True on window-close or ESC/Q.
             ``pause_toggled`` is True on P (toggle pause).
         """
+
         quit_requested = False
         pause_toggled = False
         for event in pygame.event.get():
@@ -120,10 +118,11 @@ class Renderer:
 
     def draw(self, stats: SimStats, paused: bool, fps: float) -> None:
         """Render one frame. Must be called after :meth:`init`."""
+
         assert self._screen is not None
         assert self._font is not None
 
-        self._screen.fill(_BG)
+        self._screen.fill(BG)
         self._draw_border()
         if self.rc.show_axes:
             self._draw_axes()
@@ -134,6 +133,7 @@ class Renderer:
 
     def _to_screen(self, x: float, y: float) -> tuple[int, int]:
         """Convert simulation coords (origin center) to screen coords (origin TL)."""
+
         sx = int(self._screen.get_width() / 2 + x * self.rc.pixel_scale)  # type: ignore[union-attr]
         # Invert y: simulation +y is up, screen +y is down.
         sy = int(self._screen.get_height() / 2 - y * self.rc.pixel_scale)  # type: ignore[union-attr]
@@ -142,14 +142,14 @@ class Renderer:
     def _draw_border(self) -> None:
         assert self._screen is not None
         w, h = self._screen.get_size()
-        pygame.draw.rect(self._screen, _BORDER, (0, 0, w, h), width=2)
+        pygame.draw.rect(self._screen, BORDER, (0, 0, w, h), width=2)
 
     def _draw_axes(self) -> None:
         assert self._screen is not None
         w, h = self._screen.get_size()
         cx, cy = w // 2, h // 2
-        pygame.draw.line(self._screen, _AXIS, (0, cy), (w, cy))
-        pygame.draw.line(self._screen, _AXIS, (cx, 0), (cx, h))
+        pygame.draw.line(self._screen, AXIS, (0, cy), (w, cy))
+        pygame.draw.line(self._screen, AXIS, (cx, 0), (cx, h))
 
     def _draw_balls(self) -> None:
         assert self._screen is not None
@@ -181,12 +181,13 @@ class Renderer:
 
         x, y = 12, 10
         for i, line in enumerate(lines):
-            surface = self._font.render(line, True, _TEXT if i == 0 else _TEXT_DIM)
+            surface = self._font.render(line, True, TEXT if i == 0 else TEXT_DIM)
             self._screen.blit(surface, (x, y + i * (self.rc.font_size + 2)))
 
 
 def clamp_fps(value: float, lo: float = 1.0, hi: float = 1000.0) -> float:
     """Clamp a measured FPS to a sane range for display."""
+
     if not math.isfinite(value) or value <= 0:
         return 0.0
     return min(max(value, lo), hi)

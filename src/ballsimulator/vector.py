@@ -37,6 +37,7 @@ class Vector2D:
 
     def dot(self, other: Vector2D) -> float:
         """Scalar (dot) product of self and other."""
+
         self._require_vector(other)
         return self.x * other.x + self.y * other.y
 
@@ -68,15 +69,18 @@ class Vector2D:
 
     def __abs__(self) -> float:
         """Magnitude of the vector."""
+
         return sqrt(self.x * self.x + self.y * self.y)
 
     def distance_to(self, other: Vector2D) -> float:
         """Euclidean distance between two vectors (treated as points)."""
+
         self._require_vector(other)
         return abs(self - other)
 
     def to_polar(self) -> tuple[float, float]:
         """Return ``(magnitude, angle_radians)``."""
+
         return abs(self), atan2(self.y, self.x)
 
     @staticmethod

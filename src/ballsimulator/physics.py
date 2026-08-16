@@ -18,6 +18,7 @@ def balls_overlap(a: Ball, b: Ball) -> bool:
     Overlap is strict (``<``) so that balls just touching do not count as
     colliding — this avoids sticky/repeated collisions between resting balls.
     """
+
     # Inline the distance check for speed; this runs every frame for every pair.
     dx = a.position.x - b.position.x
     dy = a.position.y - b.position.y
@@ -28,6 +29,7 @@ def balls_overlap(a: Ball, b: Ball) -> bool:
 
 def distance_between(a_pos: Vector2D, b_pos: Vector2D) -> float:
     """Euclidean distance between two points."""
+
     return a_pos.distance_to(b_pos)
 
 
@@ -40,6 +42,7 @@ def resolve_wall_collision(ball: Ball, half_width: float, half_height: float) ->
     Returns True if any reflection occurred (so callers can count it).
     Mutates ``ball`` in place.
     """
+
     reflected = False
     px, py = ball.position.x, ball.position.y
     r = ball.radius
@@ -71,6 +74,7 @@ def resolve_ball_collision(a: Ball, b: Ball) -> None:
     If the balls are exactly coincident (zero normal), this is a no-op to
     avoid a divide-by-zero; the simulator will separate them next frame.
     """
+
     delta = a.position - b.position
     dist_sq = delta.x * delta.x + delta.y * delta.y
     if dist_sq == 0.0:

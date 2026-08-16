@@ -6,23 +6,8 @@ import random
 from dataclasses import dataclass, field
 from math import pi
 
+from ballsimulator.constants import AVAILABLE_COLORS, MATERIAL_DENSITIES
 from ballsimulator.vector import Vector2D
-
-# Color -> density (mass = density * surface area).
-# Density is in arbitrary simulation units, not SI.
-MATERIAL_DENSITIES: dict[str, float] = {
-    "red": 1.2,
-    "lime": 1.3,
-    "blue": 1.5,
-    "yellow": 1.1,
-    "cyan": 1.4,
-    "magenta": 2.0,
-    "orange": 1.0,
-    "#826ba8": 1.7,
-    "pink": 1.8,
-}
-
-AVAILABLE_COLORS: tuple[str, ...] = tuple(MATERIAL_DENSITIES.keys())
 
 
 @dataclass(slots=True)
@@ -80,18 +65,22 @@ class Ball:
 
     def step(self, dt: float) -> None:
         """Advance the ball's position by ``velocity * dt``."""
+
         self.position = self.position + self.velocity * dt
 
     def reflect_x(self) -> None:
         """Reverse the x component of the velocity (vertical wall bounce)."""
+
         self.velocity = Vector2D(-self.velocity.x, self.velocity.y)
 
     def reflect_y(self) -> None:
         """Reverse the y component of the velocity (horizontal wall bounce)."""
+
         self.velocity = Vector2D(self.velocity.x, -self.velocity.y)
 
     def set_velocity(self, velocity: Vector2D) -> None:
         """Replace the ball's velocity."""
+
         if not isinstance(velocity, Vector2D):
             raise TypeError("velocity must be a Vector2D")
         self.velocity = velocity
@@ -107,4 +96,5 @@ class Ball:
         cls, position: Vector2D, velocity: Vector2D, diameter: float, quadrant: int = 4
     ) -> Ball:
         """Create a ball with a randomly chosen color."""
+
         return cls(position, velocity, diameter, cls.random_color(), quadrant)

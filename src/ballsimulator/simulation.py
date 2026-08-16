@@ -11,8 +11,9 @@ import random
 import sys
 from dataclasses import dataclass, field
 
-from ballsimulator.ball import AVAILABLE_COLORS, Ball
+from ballsimulator.ball import Ball
 from ballsimulator.config import SimConfig
+from ballsimulator.constants import AVAILABLE_COLORS
 from ballsimulator.physics import balls_overlap, resolve_ball_collision, resolve_wall_collision
 from ballsimulator.quadrants import build_quadrant_index, candidate_pairs
 from ballsimulator.vector import Vector2D
@@ -48,6 +49,7 @@ class Simulation:
 
     def generate_balls(self) -> None:
         """Generate ``config.num_balls`` balls with non-overlapping positions."""
+
         self.balls = []
         attempts_per_ball = 1000  # avoid infinite loops on a crowded window
 
@@ -77,6 +79,7 @@ class Simulation:
 
     def _overlaps_any(self, pos: Vector2D, radius: float) -> bool:
         """True if a ball of ``radius`` at ``pos`` overlaps any existing ball."""
+
         for b in self.balls:
             dx = b.position.x - pos.x
             dy = b.position.y - pos.y
@@ -95,6 +98,7 @@ class Simulation:
         dt
             Time to advance. Defaults to ``config.time_step``.
         """
+
         if dt is None:
             dt = self.config.time_step
 
@@ -132,4 +136,5 @@ class Simulation:
 
     def is_finished(self, wall_clock_elapsed: float) -> bool:
         """True if the configured length has been reached."""
+
         return self.config.length is not None and wall_clock_elapsed >= self.config.length
