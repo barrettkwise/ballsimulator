@@ -1,10 +1,3 @@
-"""The simulation: owns the balls, advances physics, tracks stats.
-
-This module is renderer-agnostic. ``Simulation.step`` mutates ball state;
-a separate renderer reads that state to draw. This separation makes the
-physics testable without spinning up a window.
-"""
-
 from __future__ import annotations
 
 import random
@@ -17,7 +10,7 @@ from ballsimulator.ball import Ball
 from ballsimulator.config import SimConfig
 from ballsimulator.constants import AVAILABLE_COLORS
 from ballsimulator.physics import balls_overlap, resolve_ball_collision, resolve_wall_collision
-from ballsimulator.quadrants import build_quadrant_index, candidate_pairs
+from ballsimulator.spatial_hash import SpatialHash
 from ballsimulator.vector import Vector2D
 
 
@@ -32,20 +25,29 @@ class SimStats:
 
 
 class Simulation:
-    """Owns the list of balls and advances the physics each step.
+    """
+    A 2D ball physics simulation with elastic collisions.
 
-    The window is centered at the origin with half-extents
-    ``config.window_width / 2`` and ``config.window_height / 2``.
+    Parameters
+    ----------
+    config
+        Simulation configuration.
+    balls
+        Optional list of balls to use instead of generating new ones.
     """
 
     def __init__(self, config: SimConfig, balls: list[Ball] | None = None) -> None:
         self.config = config
         self.rng = random.Random(config.seed)
-        self.balls: list[Ball] = balls if balls is not None else []
+        self.balls: list[Ball] = balls or []
         self.time: float = 0.0
         self.stats = SimStats()
         self._half_w = config.window_width / 2
         self._half_h = config.window_height / 2
+        # Cell size is the max possible ball diameter so a ball can never
+        # tunnel past a neighbor without sharing a cell.
+        self._cell_size = float(max(config.diameter_range))
+        self._spatial_hash = SpatialHash(self._cell_size)
 
     # --- lifecycle --------------------------------------------------------
 
@@ -69,14 +71,14 @@ class Simulation:
                 )
                 if self._overlaps_any(pos, radius):
                     continue
+
                 velocity = Vector2D(self.rng.uniform(min_s, max_s), self.rng.uniform(min_s, max_s))
                 color = self.rng.choice(AVAILABLE_COLORS)
                 self.balls.append(Ball(pos, velocity, diameter, color))
                 placed = True
                 break
+
             if not placed:
-                # Window too crowded to place this ball; stop early rather
-                # than spin forever.
                 break
 
     def _overlaps_any(self, pos: Vector2D, radius: float) -> bool:
@@ -84,6 +86,7 @@ class Simulation:
 
         if not self.balls:
             return False
+
         xs = np.array([b.position.x for b in self.balls])
         ys = np.array([b.position.y for b in self.balls])
         radii = np.array([b.radius for b in self.balls])
@@ -92,7 +95,8 @@ class Simulation:
     # --- stepping ---------------------------------------------------------
 
     def step(self, dt: float | None = None) -> SimStats:
-        """Advance the simulation by one frame.
+        """
+        Advance the simulation by one frame.
 
         Parameters
         ----------
@@ -103,19 +107,17 @@ class Simulation:
         if dt is None:
             dt = self.config.time_step
 
-        # 1. Wall collisions: reflect velocity, then move. Doing walls first
-        #    means a ball pressed against a wall doesn't tunnel through it.
         for ball in self.balls:
             resolve_wall_collision(ball, self._half_w, self._half_h)
 
-        # 2. Ball-ball collisions: resolve in place. We rebuild the quadrant
-        #    index each frame because balls move between quadrants constantly.
-        index = build_quadrant_index(self.balls)
-        for a, b in candidate_pairs(index):
+        # Broad phase: spatial hash. Rebuilt each step from current positions.
+        self._spatial_hash.clear()
+        for ball in self.balls:
+            self._spatial_hash.insert(ball)
+        for a, b in self._spatial_hash.candidate_pairs():
             if balls_overlap(a, b):
                 resolve_ball_collision(a, b)
 
-        # 3. Integrate positions (vectorized: p += v * dt).
         if self.balls:
             xs = np.array([b.position.x for b in self.balls])
             ys = np.array([b.position.y for b in self.balls])
@@ -123,16 +125,16 @@ class Simulation:
             vys = np.array([b.velocity.y for b in self.balls])
             new_x = xs + vxs * dt
             new_y = ys + vys * dt
+
             for ball, nx, ny in zip(self.balls, new_x, new_y, strict=True):
-                ball.position = Vector2D(float(nx), float(ny))
+                ball.position = Vector2D(nx, ny)
 
         self.time += dt
         self.stats.step += 1
         self.stats.ball_count = len(self.balls)
         self.stats.ball_memory_bytes = sum(sys.getsizeof(b) for b in self.balls)
-        return self.stats
 
-    # --- queries ----------------------------------------------------------
+        return self.stats
 
     @property
     def half_width(self) -> float:
