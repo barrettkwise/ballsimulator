@@ -75,6 +75,59 @@ def test_wall_collision_no_reflection_when_safe() -> None:
     assert b.velocity == Vector2D(10, 10)
 
 
+def test_wall_collision_clamps_position_back_inside() -> None:
+    """A ball that has tunneled past the wall must be clamped back inside,
+    otherwise it sits past the boundary and re-reflects every frame (stuck)."""
+    b = make_ball((98, 0), (10, 0), diameter=10)  # radius 5, center at 98 -> edge at 103
+    reflected = resolve_wall_collision(b, half_width=100, half_height=100)
+    assert reflected
+    assert b.velocity.x == -10
+    # Center clamped so the edge sits exactly on the wall (100 - radius 5 = 95).
+    assert b.position.x == pytest.approx(95)
+    assert b.position.y == pytest.approx(0)
+
+
+def test_wall_collision_clamps_left_wall() -> None:
+    b = make_ball((-98, 0), (-10, 0), diameter=10)  # edge at -103
+    reflected = resolve_wall_collision(b, half_width=100, half_height=100)
+    assert reflected
+    assert b.velocity.x == 10
+    assert b.position.x == pytest.approx(-95)
+
+
+def test_wall_collision_clamps_top_wall() -> None:
+    b = make_ball((0, 98), (0, 10), diameter=10)  # edge at 103
+    reflected = resolve_wall_collision(b, half_width=100, half_height=100)
+    assert reflected
+    assert b.velocity.y == -10
+    assert b.position.y == pytest.approx(95)
+
+
+def test_wall_collision_clamps_corner() -> None:
+    """Both axes reflected and clamped when the ball escapes a corner."""
+    b = make_ball((98, 98), (10, 10), diameter=10)
+    reflected = resolve_wall_collision(b, half_width=100, half_height=100)
+    assert reflected
+    assert b.velocity.x == -10
+    assert b.velocity.y == -10
+    assert b.position.x == pytest.approx(95)
+    assert b.position.y == pytest.approx(95)
+
+
+def test_ball_does_not_oscillate_on_border() -> None:
+    """Regression: a ball past the wall must not flip-flop velocity every frame.
+    Before the position clamp, the ball stayed past the wall and got re-reflected
+    each step, trapping it on the border with near-zero net displacement."""
+    b = make_ball((99, 0), (10, 0), diameter=10)  # deep past right wall
+    half = 100
+    for _ in range(20):
+        resolve_wall_collision(b, half_width=half, half_height=half)
+        # Move by the (reflected) velocity for one step.
+        b.step(1.0)
+    # Ball must be well inside the bounds, not stuck at the wall.
+    assert b.position.x < half - 1, f"ball stuck near wall at x={b.position.x}"
+
+
 # --- ball-ball collisions ------------------------------------------------
 
 

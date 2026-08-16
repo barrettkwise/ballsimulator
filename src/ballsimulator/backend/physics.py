@@ -43,6 +43,10 @@ def resolve_wall_collision(ball: Ball, half_width: float, half_height: float) ->
 
     if px + r >= half_width or px - r <= -half_width:
         ball.reflect_x()
+        # Clamp position back inside the bounds so the ball doesn't sit past
+        # the wall (which would re-trigger a reflection every frame and trap it
+        # oscillating on the border).
+        px = max(-half_width + r, min(half_width - r, px))
         reflected = True
         logger.debug(
             "Wall collision: ball=%s reflected on X (px=%.3f, r=%.3f, half_w=%.3f)",
@@ -54,6 +58,7 @@ def resolve_wall_collision(ball: Ball, half_width: float, half_height: float) ->
 
     if py + r >= half_height or py - r <= -half_height:
         ball.reflect_y()
+        py = max(-half_height + r, min(half_height - r, py))
         reflected = True
         logger.debug(
             "Wall collision: ball=%s reflected on Y (py=%.3f, r=%.3f, half_h=%.3f)",
@@ -62,6 +67,9 @@ def resolve_wall_collision(ball: Ball, half_width: float, half_height: float) ->
             r,
             half_height,
         )
+
+    if reflected:
+        ball.position = Vector2D(px, py)
 
     return reflected
 
