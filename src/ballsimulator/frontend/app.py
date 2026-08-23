@@ -88,7 +88,7 @@ class App:
                     fps = clamp_fps(1.0 / real_dt if real_dt > 0 else 0.0)
                     self.renderer.draw(stats, self.paused, fps)
 
-                if self.sim.is_finished(wall_elapsed):
+                if self.sim.is_finished():
                     break
 
                 if target_fps:

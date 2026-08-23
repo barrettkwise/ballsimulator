@@ -20,6 +20,7 @@ def save_balls(balls: list[Ball], path: str | Path) -> None:
     payload: dict[str, Any] = {"version": FORMAT_VERSION, "balls": balls}
     with p.open("wb") as f:
         pickle.dump(payload, f)
+
     logger.info("Saved %d balls to %s", len(balls), p)
 
 
@@ -54,4 +55,5 @@ def load_balls(path: str | Path) -> list[Ball]:
 
     balls = [ball for q in quadrants for ball in q]
     logger.info("Loaded %d balls from %s (legacy v1, %d frames)", len(balls), p, len(quadrants))
+
     return balls

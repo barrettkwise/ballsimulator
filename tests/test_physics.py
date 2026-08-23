@@ -193,3 +193,22 @@ def test_off_axis_collision_changes_both_components() -> None:
     # Both x and y should have changed for a diagonal collision.
     assert a.velocity.x != pytest.approx(1)
     assert a.velocity.y != pytest.approx(1)
+
+
+# --- elastic collision behavior ----------------------------------------
+
+
+def test_head_on_collision_is_elastic() -> None:
+    """Equal-mass head-on collision should exchange velocities (elastic)."""
+    a = make_ball((-5, 0), (1, 0), diameter=10, color="orange")
+    b = make_ball((5, 0), (-1, 0), diameter=10, color="orange")
+    resolve_ball_collision(a, b)
+    assert a.velocity.x == pytest.approx(-1)
+    assert b.velocity.x == pytest.approx(1)
+
+
+def test_wall_bounce_reverses_velocity() -> None:
+    """A wall bounce should fully reverse the velocity (elastic)."""
+    b = make_ball((98, 0), (10, 0), diameter=10)
+    resolve_wall_collision(b, half_width=100, half_height=100)
+    assert b.velocity.x == pytest.approx(-10.0)

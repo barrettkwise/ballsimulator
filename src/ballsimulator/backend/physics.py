@@ -5,11 +5,21 @@ import logging
 import numpy as np
 
 from ballsimulator.backend.ball import Ball
+from ballsimulator.backend.constants import MAX_SPEED
 from ballsimulator.backend.vector import Vector2D
 
 logger = logging.getLogger(__name__)
 
 __all__ = ["balls_overlap", "distance_between", "resolve_wall_collision", "resolve_ball_collision"]
+
+
+def _clamp_speed(ball: Ball) -> None:
+    """Cap a ball's speed at ``MAX_SPEED`` to prevent numerical blow-ups."""
+
+    speed = float(np.hypot(ball.velocity.x, ball.velocity.y))
+    if speed > MAX_SPEED and speed > 0:
+        scale = MAX_SPEED / speed
+        ball.velocity = Vector2D(ball.velocity.x * scale, ball.velocity.y * scale)
 
 
 def balls_overlap(a: Ball, b: Ball) -> bool:
@@ -80,7 +90,7 @@ def resolve_ball_collision(a: Ball, b: Ball) -> None:
     delta = a.position - b.position
     delta_arr = np.array([delta.x, delta.y])
     dist_sq = float(delta_arr @ delta_arr)
-    if dist_sq == 0.0:
+    if dist_sq < 1e-4:
         return
 
     rel = a.velocity - b.velocity
@@ -95,6 +105,9 @@ def resolve_ball_collision(a: Ball, b: Ball) -> None:
 
     a.velocity = a.velocity - delta * (impulse * b.mass)
     b.velocity = b.velocity + delta * (impulse * a.mass)
+
+    _clamp_speed(a)
+    _clamp_speed(b)
 
     logger.debug(
         "Ball collision: a=%s@(%.3f,%.3f) b=%s@(%.3f,%.3f) impulse=%.6f",

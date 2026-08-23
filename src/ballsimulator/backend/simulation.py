@@ -30,7 +30,7 @@ class SimStats:
     """Per-step statistics for use by the renderer / debugger."""
 
     step: int = 0
-    elapsed: float = 0.0  # wall-clock seconds of the last step
+    elapsed: float = 0.0  # simulated seconds advanced in the last step
     ball_count: int = 0
     ball_memory_bytes: int = 0
     collisions: int = 0
@@ -59,9 +59,9 @@ class Simulation:
         self._cell_size = float(max(config.diameter_range))
         self._spatial_hash = SpatialHash(self._cell_size)
         self.set_broad_phase(config.broad_phase)
+
         logger.info(
-            "Simulation initialized: %d balls, %dx%d, broad_phase=%s, seed=%s",
-            len(self.balls),
+            "Simulation initialized: %dx%d, broad_phase=%s, seed=%s",
             config.window_width,
             config.window_height,
             self._broad_phase,
@@ -132,6 +132,17 @@ class Simulation:
         if dt is None:
             dt = self.config.time_step
 
+        if self.balls:
+            xs = np.array([b.position.x for b in self.balls])
+            ys = np.array([b.position.y for b in self.balls])
+            vxs = np.array([b.velocity.x for b in self.balls])
+            vys = np.array([b.velocity.y for b in self.balls])
+            new_x = xs + vxs * dt
+            new_y = ys + vys * dt
+
+            for ball, nx, ny in zip(self.balls, new_x, new_y, strict=True):
+                ball.position = Vector2D(nx, ny)
+
         for ball in self.balls:
             resolve_wall_collision(ball, self._half_w, self._half_h)
 
@@ -161,21 +172,20 @@ class Simulation:
             collisions,
         )
 
-        if self.balls:
-            xs = np.array([b.position.x for b in self.balls])
-            ys = np.array([b.position.y for b in self.balls])
-            vxs = np.array([b.velocity.x for b in self.balls])
-            vys = np.array([b.velocity.y for b in self.balls])
-            new_x = xs + vxs * dt
-            new_y = ys + vys * dt
-
-            for ball, nx, ny in zip(self.balls, new_x, new_y, strict=True):
-                ball.position = Vector2D(nx, ny)
-
         self.time += dt
         self.stats.step += 1
+        self.stats.elapsed = dt
         self.stats.ball_count = len(self.balls)
-        self.stats.ball_memory_bytes = sum(sys.getsizeof(b) for b in self.balls)
+        self.stats.ball_memory_bytes = sum(
+            sys.getsizeof(b)
+            + sys.getsizeof(b.position)
+            + sys.getsizeof(b.velocity)
+            + b.position.x.nbytes
+            + b.position.y.nbytes
+            + b.velocity.x.nbytes
+            + b.velocity.y.nbytes
+            for b in self.balls
+        )
         self.stats.collisions = collisions
 
         return self.stats
@@ -220,7 +230,7 @@ class Simulation:
     def half_height(self) -> float:
         return self._half_h
 
-    def is_finished(self, wall_clock_elapsed: float) -> bool:
-        """True if the configured length has been reached."""
+    def is_finished(self) -> bool:
+        """True if the configured length (in simulated time) has been reached."""
 
-        return self.config.length is not None and wall_clock_elapsed >= self.config.length
+        return self.config.length is not None and self.time >= self.config.length

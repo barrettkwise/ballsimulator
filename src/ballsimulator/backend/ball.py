@@ -77,15 +77,30 @@ class Ball:
 
         self.position += self.velocity * dt
 
+    def advance(self, dt: float) -> None:
+        """Advance position by ``velocity * dt`` in place (no Vector2D allocation)."""
+
+        self.position.add_inplace(self.velocity.x * dt, self.velocity.y * dt)
+
+    def set_position(self, x: float, y: float) -> None:
+        """Set position in place (no Vector2D allocation)."""
+
+        self.position.update(x, y)
+
+    def set_velocity_components(self, vx: float, vy: float) -> None:
+        """Set velocity components in place (no Vector2D allocation)."""
+
+        self.velocity.update(vx, vy)
+
     def reflect_x(self) -> None:
         """Reverse the x component of the velocity (vertical wall bounce)."""
 
-        self.velocity = Vector2D(-self.velocity.x, self.velocity.y)
+        self.velocity.x = self.velocity.dtype.type(-self.velocity.x)
 
     def reflect_y(self) -> None:
         """Reverse the y component of the velocity (horizontal wall bounce)."""
 
-        self.velocity = Vector2D(self.velocity.x, -self.velocity.y)
+        self.velocity.y = self.velocity.dtype.type(-self.velocity.y)
 
     def set_velocity(self, velocity: Vector2D) -> None:
         """Replace the ball's velocity."""

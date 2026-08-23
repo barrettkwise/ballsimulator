@@ -100,6 +100,24 @@ class Vector2D:
 
         return np.hypot(self.x, self.y)
 
+    def update(self, x: float, y: float) -> None:
+        """Set both components in place (avoids allocating a new Vector2D)."""
+
+        self.x = self.dtype.type(x)
+        self.y = self.dtype.type(y)
+
+    def add_inplace(self, dx: float, dy: float) -> None:
+        """Add ``(dx, dy)`` to this vector in place."""
+
+        self.x = self.dtype.type(self.x + dx)
+        self.y = self.dtype.type(self.y + dy)
+
+    def scale_inplace(self, scalar: float) -> None:
+        """Multiply both components by ``scalar`` in place."""
+
+        self.x = self.dtype.type(self.x * scalar)
+        self.y = self.dtype.type(self.y * scalar)
+
     def distance_to(self, other: Vector2D) -> np.floating:
         """Compute the Euclidean distance to another vector."""
 

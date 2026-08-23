@@ -55,7 +55,7 @@ def test_step_moves_balls() -> None:
     sim = make_sim(num_balls=1, seed=1, time_step=1.0)
     sim.generate_balls()
     ball = sim.balls[0]
-    start_pos = ball.position
+    start_pos = Vector2D(ball.position.x, ball.position.y)
     sim.step()
     # Ball should have moved (unless it immediately hit a wall and reflected,
     # but even then it won't be exactly at the start position after dt=1).
@@ -73,16 +73,21 @@ def test_step_with_no_balls_is_safe() -> None:
 def test_is_finished_respects_length() -> None:
     config = SimConfig(num_balls=1, seed=1, length=5.0)
     sim = Simulation(config)
-    assert not sim.is_finished(0.0)
-    assert not sim.is_finished(4.9)
-    assert sim.is_finished(5.0)
-    assert sim.is_finished(10.0)
+    # is_finished() tracks simulated time (sim.time), not wall-clock.
+    assert not sim.is_finished()
+    sim.time = 4.9
+    assert not sim.is_finished()
+    sim.time = 5.0
+    assert sim.is_finished()
+    sim.time = 10.0
+    assert sim.is_finished()
 
 
 def test_is_finished_false_when_no_length() -> None:
     config = SimConfig(num_balls=1, seed=1, length=None)
     sim = Simulation(config)
-    assert not sim.is_finished(1000.0)
+    sim.time = 1000.0
+    assert not sim.is_finished()
 
 
 def test_balls_stay_within_bounds_after_many_steps() -> None:
@@ -190,3 +195,15 @@ def test_broad_phase_toggle_mid_run_is_safe() -> None:
     for b in sim.balls:
         assert -sim.half_width - 1 <= b.position.x <= sim.half_width + 1
         assert -sim.half_height - 1 <= b.position.y <= sim.half_height + 1
+
+
+# --- wall collisions ----------------------------------------------------
+
+
+def test_wall_bounce_is_elastic() -> None:
+    """A wall bounce should fully reverse the velocity (elastic)."""
+    sim = make_sim(num_balls=0, seed=1, time_step=0.0, window_width=200, window_height=200)
+    ball = Ball(Vector2D(95, 0), Vector2D(100, 0), 10, "orange")
+    sim.balls = [ball]
+    sim.step()
+    assert float(ball.velocity.x) == pytest.approx(-100.0)

@@ -1,0 +1,611 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "timing",
+			"type": "shell",
+			"command": "python",
+			"args": [
+				"/tmp/timing_stable.py"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "profile",
+			"type": "shell",
+			"command": "python",
+			"args": [
+				"/tmp/profile_sim2.py"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "profile",
+			"type": "shell",
+			"command": "python",
+			"args": [
+				"/tmp/profile_sim2.py"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "profile",
+			"type": "shell",
+			"command": "python",
+			"args": [
+				"/tmp/profile_sim2.py"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "profile",
+			"type": "shell",
+			"command": "python",
+			"args": [
+				"/tmp/profile_sim2.py"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "profile",
+			"type": "shell",
+			"command": "python",
+			"args": [
+				"/tmp/profile_sim2.py"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "timing",
+			"type": "shell",
+			"command": "python",
+			"args": [
+				"/tmp/timing_stable.py"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "gitdiff",
+			"type": "shell",
+			"command": "/bin/bash",
+			"args": [
+				"-c",
+				"cd /Users/bwise/important_files/projects/high_school_stuff/projects/ballsimulator && git diff HEAD -- src/ballsimulator/frontend/rendering.py > /tmp/rendering_diff.txt 2>&1"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "gitlog",
+			"type": "shell",
+			"command": "/bin/bash",
+			"args": [
+				"-c",
+				"cd /Users/bwise/important_files/projects/high_school_stuff/projects/ballsimulator && git log --oneline -20 > /tmp/gitlog.txt 2>&1"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "bruh",
+			"type": "shell",
+			"command": "/bin/bash",
+			"args": [
+				"-c",
+				"cd /Users/bwise/important_files/projects/high_school_stuff/projects/ballsimulator && git show 7eba94b --stat > /tmp/bruh.txt 2>&1"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "runapp",
+			"type": "shell",
+			"command": "python",
+			"args": [
+				"-m",
+				"ballsimulator",
+				"-n",
+				"50",
+				"--length",
+				"3"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "runapp",
+			"type": "shell",
+			"command": "python",
+			"args": [
+				"-m",
+				"ballsimulator.frontend.cli",
+				"-n",
+				"50",
+				"--length",
+				"3"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "runapp",
+			"type": "shell",
+			"command": "python",
+			"args": [
+				"-c",
+				"from ballsimulator.frontend.cli import main; main(['-n', '50', '--length', '3'])"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "runapp2",
+			"type": "shell",
+			"command": "python",
+			"args": [
+				"-c",
+				"from ballsimulator.frontend.cli import main; main(['-n', '50', '--length', '3']) > /tmp/appout.txt 2>&1"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "runapp3",
+			"type": "shell",
+			"command": "python",
+			"args": [
+				"/tmp/run_app.py"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "stash",
+			"type": "shell",
+			"command": "/bin/bash",
+			"args": [
+				"-c",
+				"cd /Users/bwise/important_files/projects/high_school_stuff/projects/ballsimulator && git stash list > /tmp/stash.txt 2>&1 && git log --oneline -5 -- src/ballsimulator/frontend/rendering.py >> /tmp/stash.txt 2>&1"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "panlog",
+			"type": "shell",
+			"command": "/bin/bash",
+			"args": [
+				"-c",
+				"cd /Users/bwise/important_files/projects/high_school_stuff/projects/ballsimulator && git log --all --oneline --grep='pan' > /tmp/panlog.txt 2>&1"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "runbig",
+			"type": "shell",
+			"command": "python",
+			"args": [
+				"/tmp/run_app_big.py"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "run20k",
+			"type": "shell",
+			"command": "python",
+			"args": [
+				"/tmp/run_app_20k.py"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "testpan",
+			"type": "shell",
+			"command": "python",
+			"args": [
+				"/tmp/test_pan.py"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "simdiff",
+			"type": "shell",
+			"command": "/bin/bash",
+			"args": [
+				"-c",
+				"cd /Users/bwise/important_files/projects/high_school_stuff/projects/ballsimulator && git diff HEAD -- src/ballsimulator/backend/simulation.py > /tmp/sim_diff.txt 2>&1"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "testrender",
+			"type": "shell",
+			"command": "python",
+			"args": [
+				"/tmp/test_render.py"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "testpan2",
+			"type": "shell",
+			"command": "python",
+			"args": [
+				"/tmp/test_pan.py"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "testpanfix",
+			"type": "shell",
+			"command": "python",
+			"args": [
+				"/tmp/test_pan_fix.py"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "testpanfix2",
+			"type": "shell",
+			"command": "python",
+			"args": [
+				"/tmp/test_pan_fix2.py"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "runtests",
+			"type": "shell",
+			"command": "python",
+			"args": [
+				"-m",
+				"pytest",
+				"tests/",
+				"-x",
+				"--tb=short",
+				"-q"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "runtests2",
+			"type": "shell",
+			"command": "python",
+			"args": [
+				"-m",
+				"pytest",
+				"tests/",
+				"-x",
+				"--tb=short",
+				"-q"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "runtests3",
+			"type": "shell",
+			"command": "python",
+			"args": [
+				"-m",
+				"pytest",
+				"tests/",
+				"--tb=short",
+				"-q"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "runtests4",
+			"type": "shell",
+			"command": "python",
+			"args": [
+				"-m",
+				"pytest",
+				"tests/",
+				"--tb=short"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "testpanfix3",
+			"type": "shell",
+			"command": "python",
+			"args": [
+				"/tmp/test_pan_fix2.py"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "runapp_final",
+			"type": "shell",
+			"command": "python",
+			"args": [
+				"/tmp/run_app.py"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "syntaxcheck",
+			"type": "shell",
+			"command": "python",
+			"args": [
+				"-c",
+				"import ast; ast.parse(open('src/ballsimulator/backend/simulation.py').read()); print('Syntax OK')"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "syntaxcheck2",
+			"type": "shell",
+			"command": "python",
+			"args": [
+				"check_syntax.py"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "runapp_final2",
+			"type": "shell",
+			"command": "python",
+			"args": [
+				"/tmp/run_app.py"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "checklines",
+			"type": "shell",
+			"command": "python",
+			"args": [
+				"check_lines.py"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "syntaxcheck3",
+			"type": "shell",
+			"command": "python",
+			"args": [
+				"check_syntax.py"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "runapp_final3",
+			"type": "shell",
+			"command": "python",
+			"args": [
+				"/tmp/run_app.py"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "collecttests",
+			"type": "shell",
+			"command": "python",
+			"args": [
+				"-m",
+				"pytest",
+				"tests/",
+				"--tb=short",
+				"-q",
+				"--co"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "runsimtests",
+			"type": "shell",
+			"command": "python",
+			"args": [
+				"-m",
+				"pytest",
+				"tests/test_simulation.py",
+				"-v",
+				"--tb=short"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "fixsyntax",
+			"type": "shell",
+			"command": "python",
+			"args": [
+				"fix_syntax.py"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "syntaxcheck4",
+			"type": "shell",
+			"command": "python",
+			"args": [
+				"check_syntax.py"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "runtests5",
+			"type": "shell",
+			"command": "python",
+			"args": [
+				"-m",
+				"pytest",
+				"tests/",
+				"--tb=short",
+				"-q"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "runvectortests",
+			"type": "shell",
+			"command": "python",
+			"args": [
+				"-m",
+				"pytest",
+				"tests/test_vector.py",
+				"-v",
+				"--tb=short"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "syntaxcheck5",
+			"type": "shell",
+			"command": "python",
+			"args": [
+				"check_syntax.py"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "runtests6",
+			"type": "shell",
+			"command": "python",
+			"args": [
+				"-m",
+				"pytest",
+				"tests/",
+				"--tb=short",
+				"-q"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "runtests7",
+			"type": "shell",
+			"command": "python",
+			"args": [
+				"-m",
+				"pytest",
+				"tests/",
+				"--tb=short"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "cleanup",
+			"type": "shell",
+			"command": "python",
+			"args": [
+				"-c",
+				"import os; [os.remove(f) for f in ['check_syntax.py', 'check_lines.py', 'fix_syntax.py'] if os.path.exists(f)]; print('Cleaned up')"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "cleanup2",
+			"type": "shell",
+			"command": "python",
+			"args": [
+				"cleanup.py"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "cleanup3",
+			"type": "shell",
+			"command": "python",
+			"args": [
+				"-c",
+				"import os; os.remove('cleanup.py') if os.path.exists('cleanup.py') else None; print('done')"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "cleanup4",
+			"type": "shell",
+			"command": "python",
+			"args": [
+				"cleanup2.py"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "rmcleanup",
+			"type": "shell",
+			"command": "rm",
+			"args": [
+				"-rf",
+				"cleanup2.py"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "finaltests",
+			"type": "shell",
+			"command": "python",
+			"args": [
+				"-m",
+				"pytest",
+				"tests/",
+				"--tb=short"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "finalpan",
+			"type": "shell",
+			"command": "python",
+			"args": [
+				"/tmp/test_pan_fix2.py"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "finalrun",
+			"type": "shell",
+			"command": "python",
+			"args": [
+				"/tmp/run_app.py"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		}
+	]
+}

@@ -11,8 +11,10 @@ def quadrant_for(position_x: float, position_y: float) -> int:
 
     if abs(position_x) <= AXIS_TOLERANCE or abs(position_y) <= AXIS_TOLERANCE:
         return 4
+
     if position_x > 0:
         return 0 if position_y > 0 else 3
+
     return 1 if position_y > 0 else 2
 
 

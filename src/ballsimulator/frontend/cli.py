@@ -28,7 +28,7 @@ def build_parser() -> argparse.ArgumentParser:
         "--width",
         type=int,
         default=SimConfig().window_width,
-        help="window width in simulation units (default: %(default)s)",
+        help="width of the simulation space in units (default: %(default)s)",
     )
 
     p.add_argument(
@@ -36,7 +36,7 @@ def build_parser() -> argparse.ArgumentParser:
         "--height",
         type=int,
         default=SimConfig().window_height,
-        help="window height in simulation units (default: %(default)s)",
+        help="height of the simulation space in units (default: %(default)s)",
     )
 
     p.add_argument(

@@ -16,7 +16,9 @@ class SimConfig:
     Attributes
     ----------
     window_width, window_height
-        The width and height of the simulation window.
+        Width and height of the simulation space in simulation units. These
+        define the physics bounds (the area balls move in), not the on-screen
+        window size (which is scaled to fit the simulation space).
     num_balls
         Number of balls to generate if not loading from a file.
     time_step
